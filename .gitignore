@@ -4,12 +4,17 @@ node_modules/
 # Build output
 dist/
 build/
+.vite/
 *.tsbuildinfo
+
+# Vercel
+.vercel/
 
 # Logs
 *.log
-logs/
 npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
 
 # Env / secrets
 .env
@@ -21,7 +26,4 @@ npm-debug.log*
 .idea/
 .DS_Store
 Thumbs.db
-
-# Vite / misc
-.vite/
 *.local
