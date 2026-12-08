@@ -34,7 +34,7 @@ export default function StarRating({ value, onChange, size = 'lg' }) {
             type="button"
             onClick={() => onChange(star)}
             onMouseEnter={() => setHovered(star)}
-            className="rounded-lg p-1 transition hover:scale-110 focus:outline-none focus:ring-2 focus:ring-sky/60"
+            className="rounded-lg p-1 transition duration-200 hover:scale-110 hover:-translate-y-0.5 active:scale-90 focus:outline-none focus:ring-2 focus:ring-sky/60"
             aria-label={`Rate ${star} star${star > 1 ? 's' : ''}`}
           >
             <Star
@@ -47,7 +47,7 @@ export default function StarRating({ value, onChange, size = 'lg' }) {
           </button>
         ))}
       </div>
-      <span className="text-sm font-semibold text-ink/60">
+      <span key={shown} className="animate-fade-in text-sm font-semibold text-ink/60">
         {shown ? labels[shown] : 'Select rating'}
       </span>
     </div>

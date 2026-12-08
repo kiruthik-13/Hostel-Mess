@@ -59,19 +59,50 @@ export default {
           '0%': { opacity: '0', transform: 'translateY(8px)' },
           '100%': { opacity: '1', transform: 'translateY(0)' },
         },
+        'fade-up': {
+          '0%': { opacity: '0', transform: 'translateY(24px)' },
+          '100%': { opacity: '1', transform: 'translateY(0)' },
+        },
         'pop-in': {
           '0%': { opacity: '0', transform: 'scale(0.95)' },
+          '100%': { opacity: '1', transform: 'scale(1)' },
+        },
+        'zoom-in': {
+          '0%': { opacity: '0', transform: 'scale(0.94)' },
           '100%': { opacity: '1', transform: 'scale(1)' },
         },
         'slide-in': {
           '0%': { opacity: '0', transform: 'translateX(24px)' },
           '100%': { opacity: '1', transform: 'translateX(0)' },
         },
+        float: {
+          '0%, 100%': { transform: 'translateY(0)' },
+          '50%': { transform: 'translateY(-14px)' },
+        },
+        'float-slow': {
+          '0%, 100%': { transform: 'translateY(0) rotate(0deg)' },
+          '50%': { transform: 'translateY(-22px) rotate(3deg)' },
+        },
+        pop: {
+          '0%': { transform: 'scale(1)' },
+          '40%': { transform: 'scale(1.25)' },
+          '100%': { transform: 'scale(1)' },
+        },
+        shimmer: {
+          '0%': { backgroundPosition: '-200% 0' },
+          '100%': { backgroundPosition: '200% 0' },
+        },
       },
       animation: {
-        'fade-in': 'fade-in 0.35s ease-out both',
-        'pop-in': 'pop-in 0.2s ease-out both',
-        'slide-in': 'slide-in 0.25s ease-out both',
+        'fade-in': 'fade-in 0.4s ease-out both',
+        'fade-up': 'fade-up 0.55s cubic-bezier(0.22, 1, 0.36, 1) backwards',
+        'pop-in': 'pop-in 0.22s ease-out both',
+        'zoom-in': 'zoom-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both',
+        'slide-in': 'slide-in 0.28s ease-out both',
+        float: 'float 6s ease-in-out infinite',
+        'float-slow': 'float-slow 9s ease-in-out infinite',
+        pop: 'pop 0.4s ease-out',
+        shimmer: 'shimmer 1.6s linear infinite',
       },
     },
   },

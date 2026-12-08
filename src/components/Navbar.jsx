@@ -51,8 +51,8 @@ export default function Navbar() {
   return (
     <header className="sticky top-0 z-40 border-b border-ink/10 bg-paper/85 backdrop-blur-xl">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
-        <div className="flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-[15px] bg-royal text-white shadow-lift ring-4 ring-mist/35">
+        <div className="group flex items-center gap-3">
+          <div className="flex h-11 w-11 items-center justify-center rounded-[15px] bg-royal text-white shadow-lift ring-4 ring-mist/35 transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-105">
             <UtensilsCrossed className="h-5 w-5" />
           </div>
           <div className="leading-tight">
@@ -72,7 +72,7 @@ export default function Navbar() {
                 key={item.key}
                 type="button"
                 onClick={() => setActivePage(item.key)}
-                className={`flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition ${
+                className={`flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition active:scale-95 ${
                   active
                     ? 'bg-royal text-white shadow-lift'
                     : 'text-ink/55 hover:bg-mist/25 hover:text-ink'
@@ -104,7 +104,7 @@ export default function Navbar() {
           <button
             type="button"
             onClick={toggleTheme}
-            className="btn-ghost h-10 w-10 px-0"
+            className="btn-ghost h-10 w-10 px-0 transition-transform hover:rotate-12"
             title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
             aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
           >
@@ -118,10 +118,10 @@ export default function Navbar() {
           <button
             type="button"
             onClick={handleReset}
-            className="btn-ghost h-10 w-10 px-0"
+            className="btn-ghost group h-10 w-10 px-0"
             title="Reset demo data"
           >
-            <RotateCcw className="h-4 w-4" />
+            <RotateCcw className="h-4 w-4 transition-transform duration-500 group-hover:-rotate-180" />
             <span className="sr-only">Reset Demo Data</span>
           </button>
 
@@ -160,7 +160,7 @@ export default function Navbar() {
               key={item.key}
               type="button"
               onClick={() => setActivePage(item.key)}
-              className={`flex flex-col items-center gap-1 rounded-2xl py-2 text-[11px] font-bold transition ${
+              className={`flex flex-col items-center gap-1 rounded-2xl py-2 text-[11px] font-bold transition active:scale-95 ${
                 active ? 'bg-mist/40 text-royal' : 'text-ink/50'
               }`}
             >

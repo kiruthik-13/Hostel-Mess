@@ -56,7 +56,7 @@ function FeedbackForm() {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="card p-6">
+    <form onSubmit={handleSubmit} className="card animate-fade-up p-6">
       <div className="flex items-center gap-3">
         <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-mist/50 text-royal">
           <MessageSquareText className="h-5 w-5" />
@@ -208,7 +208,7 @@ export default function FeedbackPage() {
       <div className="mt-8 grid gap-6 lg:grid-cols-[360px_minmax(0,1fr)]">
         <div className="space-y-5">
           {isAdmin ? (
-            <div className="card p-6">
+            <div className="card animate-fade-up p-6">
               <div className="flex items-center gap-3">
                 <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-mist/50 text-royal">
                   <ShieldCheck className="h-5 w-5" />
@@ -233,7 +233,7 @@ export default function FeedbackPage() {
             <FeedbackForm />
           )}
 
-          <div className="card p-5">
+          <div className="card animate-fade-up p-5" style={{ animationDelay: '120ms' }}>
             <div className="flex items-center gap-2 text-sm font-bold text-ink">
               <Search className="h-4 w-4 text-royal" /> Filter the feed
             </div>
@@ -304,8 +304,12 @@ export default function FeedbackPage() {
                 </div>
               )}
 
-              {feedback.map((item) => (
-                <article key={item.id} className="card animate-fade-in p-5 sm:p-6">
+              {feedback.map((item, index) => (
+                <article
+                  key={item.id}
+                  style={{ animationDelay: `${Math.min(index, 8) * 55}ms` }}
+                  className="card card-hover animate-fade-up p-5 sm:p-6"
+                >
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-center gap-3">
                       <span className="flex h-11 w-11 items-center justify-center rounded-full bg-mist/45 text-xs font-extrabold text-royal ring-1 ring-white dark:ring-white/10">

@@ -191,8 +191,8 @@ export default function MenuPage() {
       </div>
 
       <div className="relative mt-8 overflow-hidden rounded-[28px] border border-mist/60 bg-gradient-to-r from-mist/50 via-white to-sky/25 px-6 py-6 dark:from-royal/20 dark:via-[#181b24] dark:to-sky/10 sm:px-8">
-        <div className="pointer-events-none absolute -right-10 -top-16 h-56 w-56 rounded-full border-[30px] border-white/40" />
-        <div className="pointer-events-none absolute bottom-0 left-1/3 h-24 w-24 rounded-full bg-sky/25 blur-2xl" />
+        <div className="pointer-events-none absolute -right-10 -top-16 h-56 w-56 animate-float-slow rounded-full border-[30px] border-white/40" />
+        <div className="pointer-events-none absolute bottom-0 left-1/3 h-24 w-24 animate-float rounded-full bg-sky/25 blur-2xl" />
         <div className="relative flex flex-wrap items-center justify-between gap-4">
           <div>
             <p className="eyebrow">Fresh from the kitchen</p>
@@ -209,7 +209,7 @@ export default function MenuPage() {
                 : 'Add dishes to see today’s highlight here.'}
             </p>
           </div>
-          <span className="flex h-16 w-16 items-center justify-center rounded-full bg-white/70 text-royal shadow-soft ring-1 ring-white dark:bg-white/10 dark:ring-white/15">
+          <span className="flex h-16 w-16 animate-float items-center justify-center rounded-full bg-white/70 text-royal shadow-soft ring-1 ring-white dark:bg-white/10 dark:ring-white/15">
             <UtensilsCrossed className="h-7 w-7" />
           </span>
         </div>
@@ -230,7 +230,7 @@ export default function MenuPage() {
                     ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                 }, 0);
               }}
-              className={`shrink-0 rounded-full border px-4 py-2 text-xs font-bold transition ${
+              className={`shrink-0 rounded-full border px-4 py-2 text-xs font-bold transition active:scale-95 ${
                 isToday
                   ? 'border-royal bg-royal text-white shadow-lift'
                   : 'border-ink/10 bg-white/70 text-ink/60 hover:border-azure hover:text-royal dark:bg-white/5'
@@ -251,14 +251,15 @@ export default function MenuPage() {
         </div>
       ) : (
         <div className="mt-5 space-y-6">
-          {visibleDays.map((day) => {
+          {visibleDays.map((day, dayIndex) => {
             const isToday = day === today;
             const menu = menuByDay[day];
             return (
               <section
                 key={day}
                 id={`day-${day}`}
-                className={`card scroll-mt-32 overflow-hidden ${
+                style={{ animationDelay: `${dayIndex * 70}ms` }}
+                className={`card animate-fade-up scroll-mt-32 overflow-hidden ${
                   isToday ? 'ring-2 ring-sky/60' : ''
                 }`}
               >
@@ -308,7 +309,7 @@ export default function MenuPage() {
                     return (
                       <div
                         key={meal}
-                        className={`surface p-4 transition ${
+                        className={`surface p-4 transition duration-300 hover:-translate-y-0.5 hover:shadow-soft ${
                           isNow
                             ? 'border-azure/40 bg-mist/20 shadow-soft'
                             : 'hover:border-sky/60'
@@ -346,7 +347,7 @@ export default function MenuPage() {
                           {dishes.map((dish, index) => (
                             <li
                               key={`${dish}-${index}`}
-                              className="rounded-2xl bg-paper/80 px-3.5 py-2.5 text-sm font-medium text-ink/75"
+                              className="rounded-2xl bg-paper/80 px-3.5 py-2.5 text-sm font-medium text-ink/75 transition-colors hover:bg-mist/30"
                             >
                               {dish}
                             </li>

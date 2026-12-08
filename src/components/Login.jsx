@@ -74,13 +74,13 @@ export default function Login() {
 
   return (
     <div className="relative flex min-h-screen items-center justify-center px-4 py-8 sm:px-6 lg:px-8">
-      <div className="grid w-full max-w-6xl overflow-hidden rounded-[36px] border border-ink/10 bg-white shadow-lift dark:bg-[#181b24] lg:grid-cols-[1.05fr_0.95fr]">
+      <div className="grid w-full max-w-6xl animate-zoom-in overflow-hidden rounded-[36px] border border-ink/10 bg-white shadow-lift dark:bg-[#181b24] lg:grid-cols-[1.05fr_0.95fr]">
         <div className="relative hidden min-h-[680px] flex-col justify-between overflow-hidden bg-gradient-to-br from-royal via-brand-700 to-[#2a0f14] p-12 text-white lg:flex">
-          <div className="pointer-events-none absolute -right-28 -top-28 h-96 w-96 rounded-full border-[40px] border-mist/15" />
-          <div className="pointer-events-none absolute -bottom-40 -left-24 h-96 w-96 rounded-full bg-mist/10" />
-          <div className="pointer-events-none absolute right-16 top-1/3 h-24 w-24 rounded-full bg-sky/20 blur-2xl" />
+          <div className="pointer-events-none absolute -right-28 -top-28 h-96 w-96 animate-float-slow rounded-full border-[40px] border-mist/15" />
+          <div className="pointer-events-none absolute -bottom-40 -left-24 h-96 w-96 animate-float rounded-full bg-mist/10" />
+          <div className="pointer-events-none absolute right-16 top-1/3 h-24 w-24 animate-float-slow rounded-full bg-sky/20 blur-2xl" />
 
-          <div className="relative">
+          <div className="relative animate-fade-up">
             <div className="mb-14 flex items-center gap-3">
               <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/15 ring-1 ring-white/25">
                 <UtensilsCrossed className="h-6 w-6" />

@@ -19,7 +19,7 @@ function Shell() {
   if (authLoading) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-paper text-ink">
-        <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-royal text-white shadow-lift">
+        <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-royal text-white shadow-lift animate-float">
           <UtensilsCrossed className="h-6 w-6" />
         </div>
         <Loader2 className="h-6 w-6 animate-spin text-royal" />
@@ -44,7 +44,7 @@ function Shell() {
     <div className="min-h-screen text-ink">
       <Navbar />
       <main className="pb-16">
-        <Page />
+        <Page key={activePage} />
       </main>
       <footer className="border-t border-ink/10 bg-white/60 dark:bg-white/5">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 py-6 text-xs text-ink/50 sm:flex-row sm:px-6 lg:px-8">

@@ -149,6 +149,10 @@ textarea {
   .section-title {
     @apply display text-xl;
   }
+
+  .card-hover {
+    @apply transition duration-300 ease-out hover:-translate-y-1 hover:shadow-lift;
+  }
 }
 
 ::-webkit-scrollbar {
@@ -232,4 +236,15 @@ html.dark .config-error__card {
   background: rgb(var(--mist) / 0.4);
   padding: 0.15rem 0.4rem;
   font-size: 0.8rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
 }

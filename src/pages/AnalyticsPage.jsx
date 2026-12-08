@@ -20,20 +20,30 @@ import {
 } from 'recharts';
 import { useApp } from '../context/AppContext';
 import { getMetrics, formatRating } from '../lib/metrics';
+import CountUp from '../components/CountUp';
 
 const MEAL_COLORS = ['#fc4c4c', '#283a5e', '#7f91a6', '#d8e0f1'];
 const RATING_COLORS = ['#e11d48', '#fc4c4c', '#ff9d9d', '#7f91a6', '#283a5e'];
 const GRID = '#e3e8f1';
 const AXIS = '#7f8aa3';
 
-function KpiCard({ icon: Icon, label, value, helper, accent }) {
+function KpiCard({ icon: Icon, label, value, helper, accent, count, decimals = 0, suffix = '', index = 0 }) {
   return (
-    <div className="card relative overflow-hidden p-5 sm:p-6">
+    <div
+      className="card card-hover relative animate-fade-up overflow-hidden p-5 sm:p-6"
+      style={{ animationDelay: `${index * 80}ms` }}
+    >
       <div className={`absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r ${accent}`} />
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="label mb-1.5">{label}</p>
-          <p className="display mt-1 text-3xl sm:text-4xl">{value}</p>
+          <p className="display mt-1 text-3xl sm:text-4xl">
+            {count != null ? (
+              <CountUp value={count} decimals={decimals} suffix={suffix} />
+            ) : (
+              value
+            )}
+          </p>
           <p className="mt-2 text-xs font-medium text-ink/50">{helper}</p>
         </div>
         <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-mist/40 text-royal">
@@ -44,9 +54,12 @@ function KpiCard({ icon: Icon, label, value, helper, accent }) {
   );
 }
 
-function ChartCard({ title, subtitle, icon: Icon, children }) {
+function ChartCard({ title, subtitle, icon: Icon, children, index = 0 }) {
   return (
-    <div className="card p-5 sm:p-6">
+    <div
+      className="card card-hover animate-fade-up p-5 sm:p-6"
+      style={{ animationDelay: `${240 + index * 90}ms` }}
+    >
       <div className="flex items-start gap-3">
         <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-mist/40 text-royal">
           <Icon className="h-4 w-4" />
@@ -108,14 +121,19 @@ export default function AnalyticsPage() {
             <KpiCard
               icon={Star}
               label="Average rating"
-              value={metrics.total ? `${formatRating(metrics.avgRating)}★` : '—'}
+              value="—"
+              count={metrics.total ? metrics.avgRating : null}
+              decimals={1}
+              suffix="★"
+              index={0}
               helper={`Across ${metrics.total} feedback entr${metrics.total === 1 ? 'y' : 'ies'}`}
               accent="from-amber-300 to-orange-400"
             />
             <KpiCard
               icon={MessageSquareText}
               label="Total feedback"
-              value={metrics.total}
+              count={metrics.total}
+              index={1}
               helper={metrics.total ? 'Live from Cloud Firestore' : 'No entries yet'}
               accent="from-azure to-royal"
             />
@@ -123,6 +141,7 @@ export default function AnalyticsPage() {
               icon={Trophy}
               label="Best-rated meal"
               value={metrics.bestRatedMeal ? metrics.bestRatedMeal.meal : '—'}
+              index={2}
               helper={
                 metrics.bestRatedMeal
                   ? `${formatRating(metrics.bestRatedMeal.rating)}★ average rating`
@@ -133,7 +152,8 @@ export default function AnalyticsPage() {
             <KpiCard
               icon={Award}
               label="5-star reviews"
-              value={metrics.fiveStarCount}
+              count={metrics.fiveStarCount}
+              index={3}
               helper="Students who loved the food"
               accent="from-mauve to-coral"
             />
@@ -144,6 +164,7 @@ export default function AnalyticsPage() {
               title="Average rating by meal"
               subtitle="Out of 5 stars — higher is better"
               icon={TrendingUp}
+              index={0}
             >
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart
@@ -184,6 +205,7 @@ export default function AnalyticsPage() {
               title="Rating distribution"
               subtitle="How many entries gave each star rating"
               icon={Star}
+              index={1}
             >
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart
@@ -220,7 +242,7 @@ export default function AnalyticsPage() {
             </ChartCard>
           </div>
 
-          <div className="mt-5 rounded-2xl border border-mist/50 bg-mist/20 p-5">
+          <div className="mt-5 animate-fade-up rounded-2xl border border-mist/50 bg-mist/20 p-5" style={{ animationDelay: '520ms' }}>
             <p className="label">Snapshot</p>
             <p className="mt-1.5 text-sm font-semibold text-ink/75">
               {metrics.total

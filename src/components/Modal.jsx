@@ -21,7 +21,7 @@ export default function Modal({ open, onClose, title, subtitle, children, size =
   const width = size === 'lg' ? 'max-w-2xl' : 'max-w-lg';
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-0 backdrop-blur-md dark:bg-black/70 sm:items-center sm:p-4">
+    <div className="fixed inset-0 z-50 flex animate-fade-in items-end justify-center bg-black/40 p-0 backdrop-blur-md dark:bg-black/70 sm:items-center sm:p-4">
       <div
         className="absolute inset-0"
         onClick={onClose}
