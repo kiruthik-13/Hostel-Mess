@@ -1,17 +1,18 @@
-@tailwind base;
+﻿@tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
-  --paper: 247 249 252;
-  --ink: 48 52 67;
-  --mist: 216 224 241;
-  --sky: 127 145 166;
-  --azure: 40 58 94;
-  --royal: 252 76 76;
-  --mauve: 174 174 174;
-  --coral: 225 29 72;
-  font-family: 'Jost', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+  --paper: 246 247 249;
+  --ink: 28 36 48;
+  --mist: 228 233 240;
+  --sky: 126 145 170;
+  --azure: 46 82 128;
+  --royal: 30 52 82;
+  --mauve: 130 140 154;
+  --coral: 192 72 72;
+  --leaf: 52 128 96;
+  font-family: 'DM Sans', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
     'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   color-scheme: light;
   color: rgb(var(--ink));
@@ -23,14 +24,15 @@
 
 html.dark {
   color-scheme: dark;
-  --paper: 17 19 26;
-  --ink: 232 234 242;
-  --mist: 43 54 82;
-  --sky: 124 143 175;
-  --azure: 180 196 220;
-  --royal: 252 76 76;
-  --mauve: 138 147 166;
-  --coral: 255 107 107;
+  --paper: 16 20 28;
+  --ink: 228 232 238;
+  --mist: 44 54 70;
+  --sky: 130 150 178;
+  --azure: 120 160 210;
+  --royal: 210 224 242;
+  --mauve: 140 152 170;
+  --coral: 220 110 110;
+  --leaf: 110 190 150;
 }
 
 * {
@@ -45,18 +47,8 @@ body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
-  background:
-    radial-gradient(circle at 8% 4%, rgb(var(--mist) / 0.28), transparent 32rem),
-    radial-gradient(circle at 92% 12%, rgb(var(--sky) / 0.18), transparent 30rem),
-    rgb(var(--paper));
-  transition: background-color 0.25s ease, color 0.25s ease;
-}
-
-html.dark body {
-  background:
-    radial-gradient(circle at 8% 4%, rgb(252 76 76 / 0.14), transparent 32rem),
-    radial-gradient(circle at 92% 12%, rgb(124 143 175 / 0.12), transparent 30rem),
-    rgb(var(--paper));
+  background: rgb(var(--paper));
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 button,
@@ -73,91 +65,98 @@ textarea {
 
 @layer components {
   .card {
-    @apply rounded-[26px] border border-ink/10 bg-white/85 shadow-soft backdrop-blur-sm;
+    @apply rounded-xl border border-ink/10 bg-white shadow-soft;
   }
 
   html.dark .card {
-    background-color: rgb(24 27 36 / 0.92);
-    box-shadow: 0 22px 55px -34px rgb(0 0 0 / 0.9);
+    background-color: rgb(24 29 38);
+    border-color: rgb(255 255 255 / 0.08);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
   }
 
   .surface {
-    @apply rounded-2xl border border-ink/10 bg-white/70;
+    @apply rounded-lg border border-ink/10 bg-white;
   }
 
   html.dark .surface {
-    background-color: rgb(255 255 255 / 0.045);
+    background-color: rgb(255 255 255 / 0.03);
+    border-color: rgb(255 255 255 / 0.08);
   }
 
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-sky/60 focus:ring-offset-2 focus:ring-offset-paper disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-medium transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-azure/30 focus:ring-offset-2 focus:ring-offset-paper disabled:cursor-not-allowed disabled:opacity-50;
   }
 
   .btn-primary {
-    @apply btn bg-royal text-white shadow-lift hover:bg-brand-800 active:scale-[0.98];
+    @apply btn bg-[#1e3452] text-white hover:bg-[#182a42] active:bg-[#142338];
+  }
+
+  html.dark .btn-primary {
+    @apply bg-[#3d6a9a] hover:bg-[#4a7ab0] text-white;
   }
 
   .btn-secondary {
-    @apply btn border border-ink/15 bg-white text-ink hover:border-azure hover:bg-mist/25;
+    @apply btn border border-ink/15 bg-white text-ink hover:bg-mist/40;
   }
 
   html.dark .btn-secondary {
-    background-color: rgb(255 255 255 / 0.06);
-  }
-
-  .btn-danger {
-    @apply btn border border-coral/25 bg-white text-coral hover:bg-coral/10;
-  }
-
-  html.dark .btn-danger {
     background-color: rgb(255 255 255 / 0.05);
   }
 
+  .btn-danger {
+    @apply btn border border-coral/30 bg-white text-coral hover:bg-coral/5;
+  }
+
+  html.dark .btn-danger {
+    background-color: rgb(255 255 255 / 0.03);
+  }
+
   .btn-ghost {
-    @apply btn text-ink/60 hover:bg-mist/25 hover:text-ink;
+    @apply btn text-ink/65 hover:bg-mist/50 hover:text-ink;
   }
 
   .input {
-    @apply w-full rounded-2xl border border-ink/10 bg-white/80 px-4 py-3 text-sm text-ink placeholder:text-mauve/80 focus:border-azure focus:outline-none focus:ring-2 focus:ring-mist/50;
+    @apply w-full rounded-md border border-ink/15 bg-white px-3 py-2.5 text-sm text-ink placeholder:text-mauve/80 focus:border-azure/60 focus:outline-none focus:ring-2 focus:ring-azure/15;
   }
 
   html.dark .input {
-    background-color: rgb(255 255 255 / 0.06);
+    background-color: rgb(255 255 255 / 0.04);
+    border-color: rgb(255 255 255 / 0.12);
   }
 
   html.dark .input option {
-    background-color: #11131a;
+    background-color: #10141c;
     color: rgb(var(--ink));
   }
 
   .label {
-    @apply mb-2 block text-[11px] font-bold uppercase tracking-[0.18em] text-ink/50;
+    @apply mb-1.5 block text-xs font-semibold text-ink/70;
   }
 
   .eyebrow {
-    @apply text-[11px] font-bold uppercase tracking-[0.24em] text-royal;
+    @apply text-[11px] font-semibold uppercase tracking-[0.14em] text-ink/45;
   }
 
   .display {
-    @apply font-display font-medium tracking-tight text-ink;
+    @apply font-display font-semibold tracking-tight text-ink;
   }
 
   .chip {
-    @apply inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold;
+    @apply inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium;
   }
 
   .section-title {
-    @apply display text-xl;
+    @apply display text-lg;
   }
 
   .card-hover {
-    @apply transition duration-300 ease-out hover:-translate-y-1 hover:shadow-lift;
+    @apply transition-shadow duration-200 hover:shadow-lift;
   }
 }
 
 ::-webkit-scrollbar {
-  width: 9px;
-  height: 9px;
+  width: 8px;
+  height: 8px;
 }
 
 ::-webkit-scrollbar-track {
@@ -165,24 +164,19 @@ textarea {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #aeaeae;
+  background: #c5ceda;
   border-radius: 999px;
   border: 2px solid transparent;
   background-clip: content-box;
 }
 
 html.dark ::-webkit-scrollbar-thumb {
-  background: #3a4560;
+  background: #3a4556;
   background-clip: content-box;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #303443;
-  background-clip: content-box;
-}
-
-html.dark ::-webkit-scrollbar-thumb:hover {
-  background: #7c8faf;
+  background: #8a97a8;
   background-clip: content-box;
 }
 
@@ -198,20 +192,20 @@ html.dark ::-webkit-scrollbar-thumb:hover {
 .config-error__card {
   width: 100%;
   max-width: 34rem;
-  border-radius: 26px;
+  border-radius: 12px;
   border: 1px solid rgb(var(--ink) / 0.1);
   background: #fff;
   padding: 2rem;
-  box-shadow: 0 22px 55px -34px rgb(0 0 0 / 0.35);
+  box-shadow: 0 1px 2px rgba(30, 41, 55, 0.04), 0 6px 16px rgba(30, 41, 55, 0.04);
 }
 
 html.dark .config-error__card {
-  background: #181b24;
+  background: #181d26;
 }
 
 .config-error__card h1 {
   margin: 0 0 1rem;
-  font-size: 1.5rem;
+  font-size: 1.25rem;
   color: rgb(var(--coral));
 }
 
@@ -232,8 +226,8 @@ html.dark .config-error__card {
 }
 
 .config-error__card code {
-  border-radius: 6px;
-  background: rgb(var(--mist) / 0.4);
+  border-radius: 4px;
+  background: rgb(var(--mist) / 0.6);
   padding: 0.15rem 0.4rem;
   font-size: 0.8rem;
 }

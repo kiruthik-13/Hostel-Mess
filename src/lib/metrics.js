@@ -1,4 +1,4 @@
-import { DAYS, MEALS, MEAL_META } from './store';
+﻿import { DAYS, MEALS, MEAL_META } from './store';
 
 export function getTodayName(date = new Date()) {
   const index = date.getDay();
@@ -42,7 +42,7 @@ export function getMetrics(feedback) {
       : null;
 
   const ratingDistribution = [5, 4, 3, 2, 1].map((rating) => ({
-    rating: `${rating}★`,
+    rating: `${rating} star`,
     count: feedback.filter((item) => item.rating === rating).length,
   }));
 
@@ -77,6 +77,6 @@ export function timeAgo(iso) {
 }
 
 export function formatRating(value) {
-  if (!value) return '—';
+  if (!value) return '-';
   return `${Number(value).toFixed(1)}`;
 }

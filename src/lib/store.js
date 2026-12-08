@@ -1,4 +1,4 @@
-import {
+﻿import {
   collection,
   onSnapshot,
   addDoc,
@@ -31,10 +31,10 @@ export const MEAL_FIELDS = {
 };
 
 export const MEAL_META = {
-  Breakfast: { icon: 'Coffee', time: '7:30 – 9:00 AM', hours: [7, 9] },
-  Lunch: { icon: 'UtensilsCrossed', time: '12:30 – 2:00 PM', hours: [12, 14] },
-  Snacks: { icon: 'Cookie', time: '4:30 – 5:30 PM', hours: [16, 18] },
-  Dinner: { icon: 'Moon', time: '7:30 – 9:00 PM', hours: [19, 21] },
+  Breakfast: { icon: 'Coffee', time: '7:30 - 9:00 AM', hours: [7, 9] },
+  Lunch: { icon: 'UtensilsCrossed', time: '12:30 - 2:00 PM', hours: [12, 14] },
+  Snacks: { icon: 'Cookie', time: '4:30 - 5:30 PM', hours: [16, 18] },
+  Dinner: { icon: 'Moon', time: '7:30 - 9:00 PM', hours: [19, 21] },
 };
 
 export const MENU_SEED = {

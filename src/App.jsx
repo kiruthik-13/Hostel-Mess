@@ -1,4 +1,4 @@
-import { AppProvider, useApp } from './context/AppContext';
+﻿import { AppProvider, useApp } from './context/AppContext';
 import Login from './components/Login';
 import Navbar from './components/Navbar';
 import ToastViewport from './components/Toast';
@@ -18,12 +18,16 @@ function Shell() {
 
   if (authLoading) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-paper text-ink">
-        <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-royal text-white shadow-lift animate-float">
-          <UtensilsCrossed className="h-6 w-6" />
+      <div className="flex min-h-screen items-center justify-center bg-paper text-ink">
+        <div className="flex flex-col items-center gap-4">
+          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#1e3452] text-white">
+            <UtensilsCrossed className="h-5 w-5" />
+          </div>
+          <div className="flex items-center gap-2 text-sm text-ink/60">
+            <Loader2 className="h-4 w-4 animate-spin" />
+            <span>Loading portal...</span>
+          </div>
         </div>
-        <Loader2 className="h-6 w-6 animate-spin text-royal" />
-        <p className="text-sm font-semibold text-ink/50">Connecting to the mess…</p>
         <ToastViewport />
       </div>
     );
@@ -41,19 +45,19 @@ function Shell() {
   const Page = PAGES[activePage] || MenuPage;
 
   return (
-    <div className="min-h-screen text-ink">
+    <div className="min-h-screen bg-paper text-ink">
       <Navbar />
-      <main className="pb-16">
-        <Page key={activePage} />
-      </main>
-      <footer className="border-t border-ink/10 bg-white/60 dark:bg-white/5">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 py-6 text-xs text-ink/50 sm:flex-row sm:px-6 lg:px-8">
-          <p className="flex items-center gap-2 font-semibold text-ink/70">
-            <UtensilsCrossed className="h-4 w-4 text-royal" />
-            Hostel Mess Feedback &amp; Menu Portal
-          </p>
-        </div>
-      </footer>
+      <div className="lg:pl-64">
+        <main className="min-h-[calc(100vh-3.5rem)]">
+          <Page key={activePage} />
+        </main>
+        <footer className="border-t border-ink/10 px-4 py-5 sm:px-6 lg:px-8">
+          <div className="mx-auto flex max-w-6xl flex-col gap-1 text-xs text-ink/45 sm:flex-row sm:items-center sm:justify-between">
+            <p className="font-medium text-ink/60">Hostel Mess Portal</p>
+            <p>Menu, feedback, and ratings for the hostel mess.</p>
+          </div>
+        </footer>
+      </div>
       <ToastViewport />
     </div>
   );
