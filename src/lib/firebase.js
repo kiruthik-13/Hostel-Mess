@@ -11,6 +11,14 @@ const firebaseConfig = {
   appId: import.meta.env.VITE_FIREBASE_APP_ID,
 };
 
-export const app = initializeApp(firebaseConfig);
-export const db = getFirestore(app);
-export const auth = getAuth(app);
+const REQUIRED_KEYS = ['apiKey', 'authDomain', 'projectId', 'appId'];
+
+export const missingFirebaseKeys = REQUIRED_KEYS.filter(
+  (key) => !firebaseConfig[key],
+);
+
+export const firebaseConfigured = missingFirebaseKeys.length === 0;
+
+export const app = firebaseConfigured ? initializeApp(firebaseConfig) : null;
+export const db = firebaseConfigured ? getFirestore(app) : null;
+export const auth = firebaseConfigured ? getAuth(app) : null;
