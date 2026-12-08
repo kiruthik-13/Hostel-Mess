@@ -31,9 +31,9 @@ export default function Modal({ open, onClose, title, subtitle, children, size =
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className={`relative z-10 max-h-[92vh] w-full ${width} animate-pop-in overflow-y-auto rounded-t-[32px] border border-ink/10 bg-white shadow-lift dark:bg-[#211c21] sm:rounded-[32px]`}
+        className={`relative z-10 max-h-[92vh] w-full ${width} animate-pop-in overflow-y-auto rounded-t-[32px] border border-ink/10 bg-white shadow-lift dark:bg-[#181b24] sm:rounded-[32px]`}
       >
-        <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-ink/5 bg-white/90 px-5 py-5 backdrop-blur dark:bg-[#211c21]/90 sm:px-7">
+        <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-ink/5 bg-white/90 px-5 py-5 backdrop-blur dark:bg-[#181b24]/90 sm:px-7">
           <div>
             <h2 className="display text-xl font-semibold">{title}</h2>
             {subtitle && <p className="mt-1 text-xs text-ink/45">{subtitle}</p>}

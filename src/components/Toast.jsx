@@ -34,7 +34,7 @@ export default function ToastViewport() {
           <div
             key={toast.id}
             role="status"
-            className={`pointer-events-auto relative flex animate-slide-in items-start gap-3 overflow-hidden rounded-2xl bg-white/95 p-4 pr-10 shadow-soft ring-1 backdrop-blur dark:bg-[#262026]/95 ${style.ring}`}
+            className={`pointer-events-auto relative flex animate-slide-in items-start gap-3 overflow-hidden rounded-2xl bg-white/95 p-4 pr-10 shadow-soft ring-1 backdrop-blur dark:bg-[#1b1f2a]/95 ${style.ring}`}
           >
             <span className={`absolute inset-y-0 left-0 w-1 ${style.bar}`} />
             <Icon className={`mt-0.5 h-5 w-5 shrink-0 ${style.accent}`} />

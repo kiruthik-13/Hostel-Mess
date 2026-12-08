@@ -21,10 +21,10 @@ import {
 import { useApp } from '../context/AppContext';
 import { getMetrics, formatRating } from '../lib/metrics';
 
-const MEAL_COLORS = ['#f59e0b', '#1e52bb', '#b3a6b6', '#6cd3f3'];
-const RATING_COLORS = ['#1e52bb', '#51a2e9', '#b3a6b6', '#ca3032', '#f59e0b'];
-const GRID = '#e8e1e5';
-const AXIS = '#7a6b72';
+const MEAL_COLORS = ['#fc4c4c', '#283a5e', '#7f91a6', '#d8e0f1'];
+const RATING_COLORS = ['#e11d48', '#fc4c4c', '#ff9d9d', '#7f91a6', '#283a5e'];
+const GRID = '#e3e8f1';
+const AXIS = '#7f8aa3';
 
 function KpiCard({ icon: Icon, label, value, helper, accent }) {
   return (
@@ -64,7 +64,7 @@ function ChartCard({ title, subtitle, icon: Icon, children }) {
 function ChartTooltip({ active, payload, label, suffix }) {
   if (!active || !payload?.length) return null;
   return (
-    <div className="rounded-2xl border border-ink/10 bg-white px-4 py-2.5 text-xs shadow-soft dark:bg-[#262026]">
+    <div className="rounded-2xl border border-ink/10 bg-white px-4 py-2.5 text-xs shadow-soft dark:bg-[#181b24]">
       <p className="font-bold text-ink">{label}</p>
       <p className="text-ink/55">
         {payload[0].value}
@@ -78,9 +78,9 @@ export default function AnalyticsPage() {
   const { db, theme } = useApp();
   const metrics = useMemo(() => getMetrics(db.feedback), [db.feedback]);
   const isDark = theme === 'dark';
-  const gridColor = isDark ? '#3a323a' : GRID;
-  const axisColor = isDark ? '#a99ea8' : AXIS;
-  const cursorFill = isDark ? '#ffffff10' : '#a1eef130';
+  const gridColor = isDark ? '#2b3652' : GRID;
+  const axisColor = isDark ? '#9aa6bd' : AXIS;
+  const cursorFill = isDark ? '#ffffff10' : '#fc4c4c20';
 
   return (
     <div className="mx-auto max-w-7xl animate-fade-in px-4 py-10 sm:px-6 lg:px-8">

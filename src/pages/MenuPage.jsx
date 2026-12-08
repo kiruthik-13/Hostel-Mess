@@ -190,7 +190,7 @@ export default function MenuPage() {
         </div>
       </div>
 
-      <div className="relative mt-8 overflow-hidden rounded-[28px] border border-mist/60 bg-gradient-to-r from-mist/50 via-white to-sky/25 px-6 py-6 dark:from-royal/20 dark:via-[#211c21] dark:to-sky/10 sm:px-8">
+      <div className="relative mt-8 overflow-hidden rounded-[28px] border border-mist/60 bg-gradient-to-r from-mist/50 via-white to-sky/25 px-6 py-6 dark:from-royal/20 dark:via-[#181b24] dark:to-sky/10 sm:px-8">
         <div className="pointer-events-none absolute -right-10 -top-16 h-56 w-56 rounded-full border-[30px] border-white/40" />
         <div className="pointer-events-none absolute bottom-0 left-1/3 h-24 w-24 rounded-full bg-sky/25 blur-2xl" />
         <div className="relative flex flex-wrap items-center justify-between gap-4">

@@ -74,8 +74,8 @@ export default function Login() {
 
   return (
     <div className="relative flex min-h-screen items-center justify-center px-4 py-8 sm:px-6 lg:px-8">
-      <div className="grid w-full max-w-6xl overflow-hidden rounded-[36px] border border-ink/10 bg-white shadow-lift dark:bg-[#211c21] lg:grid-cols-[1.05fr_0.95fr]">
-        <div className="relative hidden min-h-[680px] flex-col justify-between overflow-hidden bg-gradient-to-br from-royal via-brand-700 to-[#2a2130] p-12 text-white lg:flex">
+      <div className="grid w-full max-w-6xl overflow-hidden rounded-[36px] border border-ink/10 bg-white shadow-lift dark:bg-[#181b24] lg:grid-cols-[1.05fr_0.95fr]">
+        <div className="relative hidden min-h-[680px] flex-col justify-between overflow-hidden bg-gradient-to-br from-royal via-brand-700 to-[#2a0f14] p-12 text-white lg:flex">
           <div className="pointer-events-none absolute -right-28 -top-28 h-96 w-96 rounded-full border-[40px] border-mist/15" />
           <div className="pointer-events-none absolute -bottom-40 -left-24 h-96 w-96 rounded-full bg-mist/10" />
           <div className="pointer-events-none absolute right-16 top-1/3 h-24 w-24 rounded-full bg-sky/20 blur-2xl" />
@@ -129,7 +129,7 @@ export default function Login() {
           </p>
         </div>
 
-        <div className="bg-white p-6 dark:bg-[#211c21] sm:p-10 lg:p-12">
+        <div className="bg-white p-6 dark:bg-[#181b24] sm:p-10 lg:p-12">
           <div className="mx-auto max-w-md">
             <div className="mb-8 flex items-center justify-between gap-3">
               <div className="flex items-center gap-3 lg:hidden">
