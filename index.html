@@ -9,6 +9,18 @@
       content="Live-time Hostel Mess Feedback & Menu Portal — menu board, feedback tracker, and analytics."
     />
     <title>Hostel Mess Portal</title>
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('hostel-mess-theme-v1');
+          var dark = stored
+            ? stored === 'dark'
+            : window.matchMedia('(prefers-color-scheme: dark)').matches;
+          if (dark) document.documentElement.classList.add('dark');
+          document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+        } catch (error) {}
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

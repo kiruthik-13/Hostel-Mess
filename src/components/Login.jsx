@@ -6,8 +6,10 @@ import {
   GraduationCap,
   LockKeyhole,
   Mail,
+  Moon,
   ShieldCheck,
   Sparkles,
+  Sun,
   UtensilsCrossed,
   UserRound,
 } from 'lucide-react';
@@ -33,9 +35,10 @@ const DEMO_ACCOUNTS = [
 ];
 
 export default function Login() {
-  const { login, register, demoLogin, pushToast } = useApp();
+  const { login, register, demoLogin, pushToast, theme, toggleTheme } = useApp();
   const [mode, setMode] = useState('login');
   const [showPassword, setShowPassword] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const [form, setForm] = useState({
     name: '',
     email: '',
@@ -51,23 +54,28 @@ export default function Login() {
     setForm({ name: '', email: '', password: '', confirm: '' });
   };
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
-    if (mode === 'register') {
-      if (form.password !== form.confirm) {
-        pushToast('Passwords do not match', 'error');
-        return;
+    if (mode === 'register' && form.password !== form.confirm) {
+      pushToast('Passwords do not match', 'error');
+      return;
+    }
+    setSubmitting(true);
+    try {
+      if (mode === 'register') {
+        await register(form);
+      } else {
+        await login(form.email, form.password);
       }
-      register(form);
-    } else {
-      login(form.email, form.password);
+    } finally {
+      setSubmitting(false);
     }
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center px-4 py-8 sm:px-6 lg:px-8">
-      <div className="grid w-full max-w-6xl overflow-hidden rounded-[36px] border border-ink/10 bg-white shadow-lift lg:grid-cols-[1.05fr_0.95fr]">
-        <div className="relative hidden min-h-[680px] flex-col justify-between overflow-hidden bg-gradient-to-br from-royal via-brand-700 to-ink p-12 text-white lg:flex">
+    <div className="relative flex min-h-screen items-center justify-center px-4 py-8 sm:px-6 lg:px-8">
+      <div className="grid w-full max-w-6xl overflow-hidden rounded-[36px] border border-ink/10 bg-white shadow-lift dark:bg-[#211c21] lg:grid-cols-[1.05fr_0.95fr]">
+        <div className="relative hidden min-h-[680px] flex-col justify-between overflow-hidden bg-gradient-to-br from-royal via-brand-700 to-[#2a2130] p-12 text-white lg:flex">
           <div className="pointer-events-none absolute -right-28 -top-28 h-96 w-96 rounded-full border-[40px] border-mist/15" />
           <div className="pointer-events-none absolute -bottom-40 -left-24 h-96 w-96 rounded-full bg-mist/10" />
           <div className="pointer-events-none absolute right-16 top-1/3 h-24 w-24 rounded-full bg-sky/20 blur-2xl" />
@@ -121,18 +129,33 @@ export default function Login() {
           </p>
         </div>
 
-        <div className="bg-white p-6 sm:p-10 lg:p-12">
+        <div className="bg-white p-6 dark:bg-[#211c21] sm:p-10 lg:p-12">
           <div className="mx-auto max-w-md">
-            <div className="mb-8 flex items-center gap-3 lg:hidden">
-              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-royal text-white shadow-lift">
-                <UtensilsCrossed className="h-5 w-5" />
+            <div className="mb-8 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3 lg:hidden">
+                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-royal text-white shadow-lift">
+                  <UtensilsCrossed className="h-5 w-5" />
+                </div>
+                <div>
+                  <p className="display text-lg font-semibold">Hostel Mess</p>
+                  <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-ink/40">
+                    Feedback &amp; menu portal
+                  </p>
+                </div>
               </div>
-              <div>
-                <p className="display text-lg font-semibold">Hostel Mess</p>
-                <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-ink/40">
-                  Feedback &amp; menu portal
-                </p>
-              </div>
+              <button
+                type="button"
+                onClick={toggleTheme}
+                className="ml-auto flex h-10 w-10 items-center justify-center rounded-full border border-ink/10 bg-white/70 text-ink shadow-sm transition hover:bg-mist/30 dark:bg-white/5 dark:hover:bg-white/10"
+                title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+                aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+              >
+                {theme === 'dark' ? (
+                  <Sun className="h-4 w-4" />
+                ) : (
+                  <Moon className="h-4 w-4" />
+                )}
+              </button>
             </div>
 
             <p className="eyebrow">Welcome</p>
@@ -155,7 +178,8 @@ export default function Login() {
                       key={account.role}
                       type="button"
                       onClick={() => demoLogin(account.role)}
-                      className="group flex flex-col items-start gap-3 rounded-3xl border border-ink/10 bg-white p-4 text-left transition hover:-translate-y-0.5 hover:border-sky hover:shadow-soft"
+                      disabled={submitting}
+                      className="group flex flex-col items-start gap-3 rounded-3xl border border-ink/10 bg-white p-4 text-left transition hover:-translate-y-0.5 hover:border-sky hover:shadow-soft disabled:cursor-not-allowed disabled:opacity-60 dark:bg-white/5"
                     >
                       <span
                         className={`flex h-9 w-9 items-center justify-center rounded-xl ${account.accent}`}
@@ -275,9 +299,19 @@ export default function Login() {
                 </div>
               )}
 
-              <button type="submit" className="btn-primary w-full py-3.5">
-                {mode === 'login' ? 'Sign in' : 'Create account'}
-                <ArrowRight className="h-4 w-4" />
+              <button
+                type="submit"
+                className="btn-primary w-full py-3.5"
+                disabled={submitting}
+              >
+                {submitting
+                  ? mode === 'login'
+                    ? 'Signing in…'
+                    : 'Creating account…'
+                  : mode === 'login'
+                    ? 'Sign in'
+                    : 'Create account'}
+                {!submitting && <ArrowRight className="h-4 w-4" />}
               </button>
             </form>
 

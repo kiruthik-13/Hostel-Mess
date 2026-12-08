@@ -3,8 +3,10 @@ import {
   CalendarDays,
   LogOut,
   MessageSquareText,
+  Moon,
   RotateCcw,
   ShieldCheck,
+  Sun,
   UtensilsCrossed,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
@@ -25,12 +27,14 @@ export default function Navbar() {
     resetDemo,
     liveConnected,
     channelName,
+    theme,
+    toggleTheme,
   } = useApp();
 
   const handleReset = () => {
     if (
       window.confirm(
-        'Reset all demo data (menu, feedback, and registered students) to defaults?',
+        'Reset the weekly menu to defaults and clear all feedback?',
       )
     ) {
       resetDemo();
@@ -59,7 +63,7 @@ export default function Navbar() {
           </div>
         </div>
 
-        <nav className="hidden items-center gap-1 rounded-full border border-ink/10 bg-white/70 p-1.5 md:flex">
+        <nav className="hidden items-center gap-1 rounded-full border border-ink/10 bg-white/70 p-1.5 dark:bg-white/5 md:flex">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const active = activePage === item.key;
@@ -86,7 +90,7 @@ export default function Navbar() {
             className="hidden items-center gap-2 rounded-full bg-mist/45 px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.18em] text-royal ring-1 ring-mist sm:inline-flex"
             title={
               liveConnected
-                ? `Syncing live across tabs via BroadcastChannel (${channelName})`
+                ? `Syncing live via ${channelName}`
                 : 'Live sync unavailable in this browser'
             }
           >
@@ -99,6 +103,20 @@ export default function Navbar() {
 
           <button
             type="button"
+            onClick={toggleTheme}
+            className="btn-ghost h-10 w-10 px-0"
+            title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+          >
+            {theme === 'dark' ? (
+              <Sun className="h-4 w-4" />
+            ) : (
+              <Moon className="h-4 w-4" />
+            )}
+          </button>
+
+          <button
+            type="button"
             onClick={handleReset}
             className="btn-ghost h-10 w-10 px-0"
             title="Reset demo data"
@@ -107,7 +125,7 @@ export default function Navbar() {
             <span className="sr-only">Reset Demo Data</span>
           </button>
 
-          <div className="flex items-center gap-2 rounded-full border border-ink/10 bg-white/80 py-1 pl-1 pr-1.5 shadow-sm">
+          <div className="flex items-center gap-2 rounded-full border border-ink/10 bg-white/80 py-1 pl-1 pr-1.5 shadow-sm dark:bg-white/5">
             <span className="flex h-8 w-8 items-center justify-center rounded-full bg-mist/50 text-xs font-extrabold text-royal">
               {initials}
             </span>
@@ -133,7 +151,7 @@ export default function Navbar() {
         </div>
       </div>
 
-      <nav className="grid grid-cols-3 gap-1 border-t border-ink/5 bg-white/50 px-2 py-1.5 md:hidden">
+      <nav className="grid grid-cols-3 gap-1 border-t border-ink/5 bg-white/50 px-2 py-1.5 dark:bg-white/5 md:hidden">
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon;
           const active = activePage === item.key;

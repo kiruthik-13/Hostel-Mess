@@ -1,5 +1,15 @@
-const STORAGE_KEY = 'hostel-mess-portal-db-v1';
-export const CHANNEL_NAME = 'hostel-mess-live-sync';
+import {
+  collection,
+  onSnapshot,
+  addDoc,
+  deleteDoc,
+  doc,
+  setDoc,
+  getDocs,
+  writeBatch,
+  serverTimestamp,
+} from 'firebase/firestore';
+import { db } from './firebase';
 
 export const DAYS = [
   'Monday',
@@ -13,238 +23,151 @@ export const DAYS = [
 
 export const MEALS = ['Breakfast', 'Lunch', 'Snacks', 'Dinner'];
 
-export const ISSUE_TAGS = [
-  'Taste',
-  'Hygiene',
-  'Quantity',
-  'Temperature',
-  'Timing',
-];
-
-export const STATUSES = ['Pending', 'Reviewed', 'Resolved'];
+export const MEAL_FIELDS = {
+  Breakfast: 'breakfast',
+  Lunch: 'lunch',
+  Snacks: 'snacks',
+  Dinner: 'dinner',
+};
 
 export const MEAL_META = {
-  Breakfast: { icon: 'Coffee', time: '7:00 – 10:00 AM', hours: [7, 10] },
-  Lunch: { icon: 'UtensilsCrossed', time: '12:00 – 3:00 PM', hours: [12, 15] },
-  Snacks: { icon: 'Cookie', time: '4:00 – 6:00 PM', hours: [16, 18] },
-  Dinner: { icon: 'Moon', time: '7:00 – 10:00 PM', hours: [19, 22] },
+  Breakfast: { icon: 'Coffee', time: '7:30 – 9:00 AM', hours: [7, 9] },
+  Lunch: { icon: 'UtensilsCrossed', time: '12:30 – 2:00 PM', hours: [12, 14] },
+  Snacks: { icon: 'Cookie', time: '4:30 – 5:30 PM', hours: [16, 18] },
+  Dinner: { icon: 'Moon', time: '7:30 – 9:00 PM', hours: [19, 21] },
 };
 
-const MENU_SEED = {
+export const MENU_SEED = {
   Monday: {
-    Breakfast: ['Poha', 'Boiled Eggs', 'Tea'],
-    Lunch: ['Rajma Chawal', 'Tandoori Roti', 'Green Salad'],
-    Snacks: ['Samosa', 'Masala Chai'],
-    Dinner: ['Aloo Gobi', 'Tandoori Roti', 'Dal Tadka', 'Steamed Rice'],
+    breakfast: ['Idli', 'Sambar', 'Coconut Chutney', 'Vadai'],
+    lunch: [
+      'White Rice',
+      'Sambar',
+      'Rasam',
+      'Poriyal',
+      'Buttermilk',
+      'Appalam',
+    ],
+    snacks: ['Tea/Coffee', 'Sundal (Chickpeas)'],
+    dinner: ['Chapati', 'Veg Kurma / Channa Masala'],
   },
   Tuesday: {
-    Breakfast: ['Idli', 'Sambar', 'Coconut Chutney'],
-    Lunch: ['Chole Bhature', 'Onion Salad', 'Pickle'],
-    Snacks: ['Bread Pakora', 'Masala Chai'],
-    Dinner: ['Paneer Butter Masala', 'Tandoori Roti', 'Jeera Rice'],
+    breakfast: ['Ven Pongal', 'Medu Vada', 'Gotsu / Chutney'],
+    lunch: ['Lemon Rice', 'Curd Rice', 'Potato Fry', 'Pickle'],
+    snacks: ['Tea/Coffee', 'Onion Bajji / Bonda'],
+    dinner: ['Dosai', 'Sambar', 'Tomato Chutney'],
   },
   Wednesday: {
-    Breakfast: ['Upma', 'Banana', 'Tea'],
-    Lunch: ['Dal Fry', 'Steamed Rice', 'Tandoori Roti', 'Papad'],
-    Snacks: ['Vada Pav', 'Buttermilk'],
-    Dinner: ['Mix Veg Curry', 'Tandoori Roti', 'Dal Tadka', 'Steamed Rice'],
+    breakfast: ['Poori', 'Potato Masala'],
+    lunch: [
+      'White Rice',
+      'Karakuzhambu',
+      'Rasam',
+      'Kootu',
+      'Boiled Egg / Veg Cutlet',
+    ],
+    snacks: ['Tea/Coffee', 'Biscuits / Cake'],
+    dinner: [
+      'Veg Pulav / Fried Rice',
+      'Chicken Gravy (or Paneer Gravy for Veg)',
+    ],
   },
   Thursday: {
-    Breakfast: ['Aloo Paratha', 'Curd', 'Pickle'],
-    Lunch: ['Kadhi Chawal', 'Tandoori Roti', 'Green Salad'],
-    Snacks: ['Bhel Puri', 'Masala Chai'],
-    Dinner: ['Egg Curry', 'Tandoori Roti', 'Steamed Rice'],
+    breakfast: ['Rava Kichadi / Upma', 'Sambar', 'Chutney'],
+    lunch: [
+      'Tamarind Rice (Puliyodarai)',
+      'Curd Rice',
+      'Egg Omelette / Appalam',
+    ],
+    snacks: ['Tea/Coffee', 'Masala Vada'],
+    dinner: ['Idiyappam / Kal Dosai', 'Coconut Milk or Veg Kurma'],
   },
   Friday: {
-    Breakfast: ['Aloo Puri', 'Tea'],
-    Lunch: ['Veg Biryani', 'Boondi Raita'],
-    Snacks: ['Paneer Tikka', 'Fresh Juice'],
-    Dinner: ['Dal Makhani', 'Tandoori Roti', 'Steamed Rice', 'Gulab Jamun'],
+    breakfast: ['Uttapam', 'Sambar', 'Kara Chutney'],
+    lunch: [
+      'White Rice',
+      'Paruppu Sambar',
+      'Rasam',
+      'Aviyal',
+      'Payasam',
+      'Appalam',
+    ],
+    snacks: ['Tea/Coffee', 'Samosa / Veg Puff'],
+    dinner: ['Parotta', 'Veg Salna (or Chicken Salna)'],
   },
   Saturday: {
-    Breakfast: ['Masala Dosa', 'Sambar', 'Tomato Chutney'],
-    Lunch: ['Veg Pulao', 'Boondi Raita', 'Papad'],
-    Snacks: ['French Fries', 'Masala Chai'],
-    Dinner: ['Chicken Curry', 'Paneer Masala', 'Tandoori Roti', 'Steamed Rice'],
+    breakfast: [
+      'Semi-sweet/Savory Paniyaram or Pongal',
+      'Chutney',
+    ],
+    lunch: ['Tomato Rice / Sambar Rice', 'Curd Rice', 'Potato Chips'],
+    snacks: ['Tea/Coffee', 'Sweet Corn / Groundnut Sundal'],
+    dinner: ['Chapati', 'Dal Tadka / Mix Veg Curry'],
   },
   Sunday: {
-    Breakfast: ['Chole Kulche', 'Sweet Lassi'],
-    Lunch: ['Special Veg Thali', 'Green Salad', 'Kheer'],
-    Snacks: ['Pav Bhaji', 'Masala Chai'],
-    Dinner: ['Veg Fried Rice', 'Veg Manchurian'],
+    breakfast: ['Masala Dosai / Chole Bhature', 'Chutney'],
+    lunch: [
+      'Chicken Biryani (or Veg Biryani)',
+      'Onion Raitha',
+      'Boiled Egg',
+      'Bread Halwa',
+    ],
+    snacks: ['Tea/Coffee', 'Mixture / Murukku'],
+    dinner: ['White Rice', 'Rasam', 'Egg Podimas / Veg Poriyal (Light Dinner)'],
   },
 };
 
-function uid(prefix = 'id') {
-  try {
-    if (typeof crypto !== 'undefined' && crypto.randomUUID) {
-      return `${prefix}-${crypto.randomUUID()}`;
-    }
-  } catch {
-    /* ignore */
-  }
-  return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+const COLLECTIONS = {
+  menus: 'menus',
+  feedback: 'feedback',
+};
+
+function normalizeTimestamp(value) {
+  if (!value) return null;
+  if (typeof value.toDate === 'function') return value.toDate().toISOString();
+  return value;
 }
 
-function seedMenuItems() {
-  const items = [];
-  DAYS.forEach((day) => {
-    MEALS.forEach((meal) => {
-      (MENU_SEED[day]?.[meal] || []).forEach((name) => {
-        items.push({
-          id: uid('menu'),
-          day,
-          meal,
-          name,
-        });
-      });
-    });
-  });
-  return items;
-}
-
-function hoursAgo(hours) {
-  return new Date(Date.now() - hours * 60 * 60 * 1000).toISOString();
-}
-
-function seedFeedback() {
-  return [
-    {
-      id: uid('fb'),
-      studentName: 'Aarav Sharma',
-      studentEmail: 'aarav@hostel.com',
-      day: 'Monday',
-      mealType: 'Lunch',
-      rating: 5,
-      tags: ['Taste'],
-      comment: 'Rajma Chawal was perfectly spiced today. Loved it!',
-      status: 'Resolved',
-      createdAt: hoursAgo(30),
-    },
-    {
-      id: uid('fb'),
-      studentName: 'Diya Patel',
-      studentEmail: 'diya@hostel.com',
-      day: 'Tuesday',
-      mealType: 'Breakfast',
-      rating: 3,
-      tags: ['Timing', 'Temperature'],
-      comment: 'Idli was served cold and the counter opened late.',
-      status: 'Reviewed',
-      createdAt: hoursAgo(22),
-    },
-    {
-      id: uid('fb'),
-      studentName: 'Rohan Verma',
-      studentEmail: 'rohan@hostel.com',
-      day: 'Wednesday',
-      mealType: 'Snacks',
-      rating: 4,
-      tags: ['Quantity'],
-      comment: 'Vada Pav was tasty but the portion could be bigger.',
-      status: 'Pending',
-      createdAt: hoursAgo(14),
-    },
-    {
-      id: uid('fb'),
-      studentName: 'Sneha Iyer',
-      studentEmail: 'sneha@hostel.com',
-      day: 'Thursday',
-      mealType: 'Dinner',
-      rating: 2,
-      tags: ['Hygiene', 'Taste'],
-      comment: 'Found a hair in the dal. Please check kitchen hygiene.',
-      status: 'Pending',
-      createdAt: hoursAgo(9),
-    },
-    {
-      id: uid('fb'),
-      studentName: 'Kabir Singh',
-      studentEmail: 'kabir@hostel.com',
-      day: 'Friday',
-      mealType: 'Lunch',
-      rating: 5,
-      tags: [],
-      comment: 'Veg Biryani and raita combo was excellent. Keep it up!',
-      status: 'Resolved',
-      createdAt: hoursAgo(4),
-    },
-    {
-      id: uid('fb'),
-      studentName: 'Meera Nair',
-      studentEmail: 'meera@hostel.com',
-      day: 'Saturday',
-      mealType: 'Snacks',
-      rating: 4,
-      tags: ['Taste', 'Quantity'],
-      comment: 'Pav Bhaji was good, though the pav was slightly dry.',
-      status: 'Pending',
-      createdAt: hoursAgo(1.5),
-    },
-  ];
-}
-
-function seedUsers() {
-  return [
-    {
-      id: uid('user'),
-      name: 'Mess Admin',
-      email: 'admin@hostel.com',
-      password: 'admin123',
-      role: 'admin',
-    },
-    {
-      id: uid('user'),
-      name: 'Demo Student',
-      email: 'student@hostel.com',
-      password: 'student123',
-      role: 'student',
-    },
-  ];
-}
-
-export function createSeedDatabase() {
+function normalizeMenu(id, data = {}) {
   return {
-    version: 1,
-    menuItems: seedMenuItems(),
-    feedback: seedFeedback(),
-    users: seedUsers(),
-    updatedAt: Date.now(),
+    id,
+    day: data.day || id,
+    breakfast: Array.isArray(data.breakfast) ? data.breakfast : [],
+    lunch: Array.isArray(data.lunch) ? data.lunch : [],
+    snacks: Array.isArray(data.snacks) ? data.snacks : [],
+    dinner: Array.isArray(data.dinner) ? data.dinner : [],
+    updatedAt: normalizeTimestamp(data.updatedAt),
   };
 }
 
-function isValidDatabase(value) {
-  return (
-    value &&
-    typeof value === 'object' &&
-    Array.isArray(value.menuItems) &&
-    Array.isArray(value.feedback) &&
-    Array.isArray(value.users)
-  );
+function normalizeFeedback(id, data = {}) {
+  return {
+    id,
+    studentName: data.studentName || 'Student',
+    rollNumber: data.rollNumber || '',
+    mealType: data.mealType || '',
+    rating: Number(data.rating) || 0,
+    comment: data.comment || '',
+    createdAt: normalizeTimestamp(data.createdAt),
+  };
 }
 
-function readStorage() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw);
-    return isValidDatabase(parsed) ? parsed : null;
-  } catch {
-    return null;
-  }
+function feedbackTime(item) {
+  if (!item.createdAt) return Number.MAX_SAFE_INTEGER;
+  const time = new Date(item.createdAt).getTime();
+  return Number.isNaN(time) ? Number.MAX_SAFE_INTEGER : time;
 }
 
-function writeStorage(db) {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
-  } catch {
-    /* storage may be unavailable */
-  }
-}
+let state = {
+  menus: [],
+  feedback: [],
+  menusLoading: true,
+  feedbackLoading: true,
+};
 
-let state = null;
 const listeners = new Set();
-let channel = null;
+let menuSeeded = false;
+let started = false;
 
 function emit() {
   listeners.forEach((listener) => {
@@ -256,127 +179,118 @@ function emit() {
   });
 }
 
-function setState(next) {
-  state = next;
-  writeStorage(next);
+function setState(patch) {
+  state = { ...state, ...patch };
   emit();
 }
 
 export function getState() {
-  if (state) return state;
-  const stored = readStorage();
-  if (stored) {
-    state = stored;
-  } else {
-    state = createSeedDatabase();
-    writeStorage(state);
-  }
+  ensureStarted();
   return state;
 }
 
-function initChannel() {
-  if (channel || typeof BroadcastChannel === 'undefined') return;
-  try {
-    channel = new BroadcastChannel(CHANNEL_NAME);
-  } catch {
-    return;
-  }
-
-  channel.addEventListener('message', (event) => {
-    if (event.data?.type === 'db-update') {
-      const stored = readStorage();
-      if (stored) {
-        state = stored;
-        emit();
-      }
-    }
-  });
-}
-
-if (typeof window !== 'undefined') {
-  initChannel();
-  window.addEventListener('storage', (event) => {
-    if (event.key === STORAGE_KEY) {
-      const stored = readStorage();
-      if (stored) {
-        state = stored;
-        emit();
-      }
-    }
-  });
-}
-
 export function subscribe(listener) {
+  ensureStarted();
   listeners.add(listener);
   return () => listeners.delete(listener);
 }
 
-export function updateDatabase(updater) {
-  const current = getState();
-  const draft = JSON.parse(JSON.stringify(current));
-  const next = updater(draft) || draft;
-  next.updatedAt = Date.now();
-  setState(next);
-  if (channel) {
-    channel.postMessage({ type: 'db-update', updatedAt: next.updatedAt });
-  }
-  return next;
+function seedMenus() {
+  const batch = writeBatch(db);
+  DAYS.forEach((day) => {
+    const menu = MENU_SEED[day];
+    const ref = doc(db, COLLECTIONS.menus, day);
+    batch.set(ref, {
+      day,
+      breakfast: menu.breakfast,
+      lunch: menu.lunch,
+      snacks: menu.snacks,
+      dinner: menu.dinner,
+      updatedAt: serverTimestamp(),
+    });
+  });
+  return batch.commit();
 }
 
-export function resetDatabase() {
-  const fresh = createSeedDatabase();
-  setState(fresh);
-  if (channel) {
-    channel.postMessage({ type: 'db-update', updatedAt: fresh.updatedAt });
-  }
-  return fresh;
+function listenToMenus() {
+  onSnapshot(
+    collection(db, COLLECTIONS.menus),
+    (snapshot) => {
+      const menus = snapshot.docs
+        .map((entry) => normalizeMenu(entry.id, entry.data()))
+        .sort((a, b) => DAYS.indexOf(a.day) - DAYS.indexOf(b.day));
+      setState({ menus, menusLoading: false });
+      if (snapshot.empty && !menuSeeded) {
+        menuSeeded = true;
+        seedMenus().catch((error) =>
+          console.error('Failed to seed menus:', error),
+        );
+      }
+    },
+    (error) => {
+      console.error('Firestore menu listener failed:', error);
+      setState({ menusLoading: false });
+    },
+  );
+}
+
+function listenToFeedback() {
+  onSnapshot(
+    collection(db, COLLECTIONS.feedback),
+    (snapshot) => {
+      const feedback = snapshot.docs
+        .map((entry) => normalizeFeedback(entry.id, entry.data()))
+        .sort((a, b) => feedbackTime(b) - feedbackTime(a));
+      setState({ feedback, feedbackLoading: false });
+    },
+    (error) => {
+      console.error('Firestore feedback listener failed:', error);
+      setState({ feedbackLoading: false });
+    },
+  );
+}
+
+function ensureStarted() {
+  if (started) return;
+  started = true;
+  listenToMenus();
+  listenToFeedback();
+}
+
+async function wipeCollection(name) {
+  const snapshot = await getDocs(collection(db, name));
+  if (snapshot.empty) return;
+  const batch = writeBatch(db);
+  snapshot.docs.forEach((entry) => batch.delete(entry.ref));
+  await batch.commit();
+}
+
+export async function resetDatabase() {
+  menuSeeded = false;
+  await Promise.all([
+    wipeCollection(COLLECTIONS.menus),
+    wipeCollection(COLLECTIONS.feedback),
+  ]);
 }
 
 export const actions = {
-  addMenuItem({ day, meal, name }) {
-    return updateDatabase((db) => {
-      db.menuItems.push({ id: uid('menu'), day, meal, name: name.trim() });
+  saveMenu(day, { breakfast, lunch, snacks, dinner }) {
+    return setDoc(doc(db, COLLECTIONS.menus, day), {
+      day,
+      breakfast: breakfast || [],
+      lunch: lunch || [],
+      snacks: snacks || [],
+      dinner: dinner || [],
+      updatedAt: serverTimestamp(),
     });
   },
-  updateMenuItem(id, updates) {
-    return updateDatabase((db) => {
-      const item = db.menuItems.find((entry) => entry.id === id);
-      if (item) Object.assign(item, updates);
-    });
-  },
-  deleteMenuItem(id) {
-    return updateDatabase((db) => {
-      db.menuItems = db.menuItems.filter((entry) => entry.id !== id);
-    });
-  },
-  addFeedback(feedback) {
-    return updateDatabase((db) => {
-      db.feedback.unshift({
-        id: uid('fb'),
-        createdAt: new Date().toISOString(),
-        status: 'Pending',
-        ...feedback,
-      });
-    });
-  },
-  updateFeedbackStatus(id, status) {
-    return updateDatabase((db) => {
-      const entry = db.feedback.find((item) => item.id === id);
-      if (entry) entry.status = status;
+  addFeedback(payload) {
+    return addDoc(collection(db, COLLECTIONS.feedback), {
+      ...payload,
+      createdAt: serverTimestamp(),
     });
   },
   deleteFeedback(id) {
-    return updateDatabase((db) => {
-      db.feedback = db.feedback.filter((item) => item.id !== id);
-    });
-  },
-  registerUser(user) {
-    const created = { id: uid('user'), ...user };
-    updateDatabase((db) => {
-      db.users.push(created);
-    });
-    return created;
+    return deleteDoc(doc(db, COLLECTIONS.feedback, id));
   },
 };
-
-export { uid };

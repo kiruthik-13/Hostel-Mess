@@ -11,6 +11,7 @@ export default defineConfig({
           react: ['react', 'react-dom'],
           charts: ['recharts'],
           icons: ['lucide-react'],
+          firebase: ['firebase/app', 'firebase/firestore'],
         },
       },
     },

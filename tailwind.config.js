@@ -1,5 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 export default {
+  darkMode: 'class',
   content: ['./index.html', './src/**/*.{js,jsx}'],
   theme: {
     extend: {
@@ -16,14 +17,14 @@ export default {
           800: '#1b3d7e',
           900: '#233763',
         },
-        paper: '#f6f6f6',
-        mist: '#a1eef1',
-        sky: '#6cd3f3',
-        azure: '#51a2e9',
-        royal: '#1e52bb',
-        mauve: '#b3a6b6',
-        coral: '#ca3032',
-        ink: '#53474e',
+        paper: 'rgb(var(--paper) / <alpha-value>)',
+        mist: 'rgb(var(--mist) / <alpha-value>)',
+        sky: 'rgb(var(--sky) / <alpha-value>)',
+        azure: 'rgb(var(--azure) / <alpha-value>)',
+        royal: 'rgb(var(--royal) / <alpha-value>)',
+        mauve: 'rgb(var(--mauve) / <alpha-value>)',
+        coral: 'rgb(var(--coral) / <alpha-value>)',
+        ink: 'rgb(var(--ink) / <alpha-value>)',
       },
       fontFamily: {
         sans: [

@@ -1,4 +1,4 @@
-import { DAYS, MEALS, ISSUE_TAGS, MEAL_META, STATUSES } from './store';
+import { DAYS, MEALS, MEAL_META } from './store';
 
 export function getTodayName(date = new Date()) {
   const index = date.getDay();
@@ -41,48 +41,25 @@ export function getMetrics(feedback) {
         )
       : null;
 
-  const tagCounts = ISSUE_TAGS.map((tag) => ({
-    tag,
-    count: feedback.filter((item) => item.tags?.includes(tag)).length,
-  })).sort((a, b) => b.count - a.count);
-
-  const topIssue = tagCounts[0]?.count > 0 ? tagCounts[0] : null;
-
-  const statusCounts = STATUSES.reduce((acc, status) => {
-    acc[status] = feedback.filter((item) => item.status === status).length;
-    return acc;
-  }, {});
-
   const ratingDistribution = [5, 4, 3, 2, 1].map((rating) => ({
     rating: `${rating}★`,
     count: feedback.filter((item) => item.rating === rating).length,
   }));
 
-  const byDay = DAYS.map((day) => {
-    const entries = feedback.filter((item) => item.day === day);
-    return {
-      day: day.slice(0, 3),
-      count: entries.length,
-      rating: Number(average(entries.map((item) => item.rating)).toFixed(2)),
-    };
-  });
+  const fiveStarCount = feedback.filter((item) => item.rating === 5).length;
 
   return {
     total,
     avgRating,
     bestRatedMeal,
-    topIssue,
     byMeal,
-    tagCounts,
-    statusCounts,
     ratingDistribution,
-    byDay,
-    pendingCount: statusCounts.Pending || 0,
-    resolvedCount: statusCounts.Resolved || 0,
+    fiveStarCount,
   };
 }
 
 export function timeAgo(iso) {
+  if (!iso) return 'just now';
   const then = new Date(iso).getTime();
   if (Number.isNaN(then)) return 'just now';
   const seconds = Math.max(1, Math.floor((Date.now() - then) / 1000));

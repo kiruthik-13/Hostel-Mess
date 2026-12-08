@@ -2,27 +2,60 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useState,
   useSyncExternalStore,
 } from 'react';
 import {
-  actions,
-  getState,
-  resetDatabase,
-  subscribe,
-  CHANNEL_NAME,
-} from '../lib/store';
+  onAuthStateChanged,
+  signInWithEmailAndPassword,
+  createUserWithEmailAndPassword,
+  signOut,
+} from 'firebase/auth';
+import { doc, onSnapshot as onDocSnapshot, setDoc } from 'firebase/firestore';
+import { auth, db as firestore } from '../lib/firebase';
+import { actions, getState, resetDatabase, subscribe } from '../lib/store';
 
-const SESSION_KEY = 'hostel-mess-portal-session-v1';
+const THEME_KEY = 'hostel-mess-theme-v1';
 const AppContext = createContext(null);
 
-function readSession() {
-  try {
-    const raw = sessionStorage.getItem(SESSION_KEY);
-    return raw ? JSON.parse(raw) : null;
-  } catch {
-    return null;
+const DEMO_ACCOUNTS = {
+  admin: {
+    email: 'admin@hostel.com',
+    password: 'admin123',
+    name: 'Mess Admin',
+    role: 'admin',
+  },
+  student: {
+    email: 'student@hostel.com',
+    password: 'student123',
+    name: 'Demo Student',
+    role: 'student',
+  },
+};
+
+function authErrorMessage(error) {
+  switch (error?.code) {
+    case 'auth/invalid-email':
+      return 'That email address looks invalid.';
+    case 'auth/user-disabled':
+      return 'This account has been disabled.';
+    case 'auth/user-not-found':
+    case 'auth/wrong-password':
+    case 'auth/invalid-credential':
+    case 'auth/invalid-login-credentials':
+      return 'Invalid email or password.';
+    case 'auth/email-already-in-use':
+      return 'An account with this email already exists.';
+    case 'auth/weak-password':
+      return 'Password must be at least 6 characters.';
+    case 'auth/network-request-failed':
+      return 'Network error. Check your connection and try again.';
+    case 'auth/operation-not-allowed':
+      return 'Email/Password sign-in is not enabled in Firebase.';
+    default:
+      return error?.message || 'Something went wrong. Please try again.';
   }
 }
 
@@ -30,14 +63,109 @@ function makeToastId() {
   return `toast-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
 }
 
+function readTheme() {
+  try {
+    const stored = localStorage.getItem(THEME_KEY);
+    if (stored === 'dark' || stored === 'light') return stored;
+  } catch {
+    /* ignore */
+  }
+  try {
+    return window.matchMedia('(prefers-color-scheme: dark)').matches
+      ? 'dark'
+      : 'light';
+  } catch {
+    return 'light';
+  }
+}
+
 export function AppProvider({ children }) {
   const db = useSyncExternalStore(subscribe, getState, getState);
-  const [currentUser, setCurrentUser] = useState(readSession);
+  const [currentUser, setCurrentUser] = useState(null);
+  const [authLoading, setAuthLoading] = useState(true);
   const [activePage, setActivePage] = useState('menu');
   const [toasts, setToasts] = useState([]);
-  const [liveConnected] = useState(
-    () => typeof BroadcastChannel !== 'undefined',
-  );
+  const [theme, setTheme] = useState(readTheme);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.toggle('dark', theme === 'dark');
+    root.style.colorScheme = theme;
+    try {
+      localStorage.setItem(THEME_KEY, theme);
+    } catch {
+      /* ignore */
+    }
+  }, [theme]);
+
+  useEffect(() => {
+    let unsubscribeProfile = null;
+
+    const unsubscribeAuth = onAuthStateChanged(auth, (firebaseUser) => {
+      if (unsubscribeProfile) {
+        unsubscribeProfile();
+        unsubscribeProfile = null;
+      }
+
+      if (!firebaseUser) {
+        setCurrentUser(null);
+        setAuthLoading(false);
+        return;
+      }
+
+      const fallbackName =
+        firebaseUser.displayName ||
+        (firebaseUser.email ? firebaseUser.email.split('@')[0] : 'Student');
+
+      setCurrentUser((previous) =>
+        previous?.uid === firebaseUser.uid
+          ? previous
+          : {
+              uid: firebaseUser.uid,
+              name: fallbackName,
+              email: firebaseUser.email || '',
+              role: 'student',
+            },
+      );
+
+      unsubscribeProfile = onDocSnapshot(
+        doc(firestore, 'users', firebaseUser.uid),
+        (snapshot) => {
+          if (snapshot.exists()) {
+            const profile = snapshot.data();
+            setCurrentUser({
+              uid: firebaseUser.uid,
+              name: profile.name || fallbackName,
+              email: profile.email || firebaseUser.email || '',
+              role: profile.role === 'admin' ? 'admin' : 'student',
+            });
+          }
+          setAuthLoading(false);
+        },
+        (error) => {
+          console.error('User profile listener failed:', error);
+          setAuthLoading(false);
+        },
+      );
+    });
+
+    return () => {
+      if (unsubscribeProfile) unsubscribeProfile();
+      unsubscribeAuth();
+    };
+  }, []);
+
+  const currentUid = currentUser?.uid;
+  const currentRole = currentUser?.role;
+
+  useEffect(() => {
+    if (!currentUid) return;
+    setActivePage(currentRole === 'admin' ? 'analytics' : 'menu');
+  }, [currentUid, currentRole]);
+
+  const toggleTheme = useCallback(() => {
+    setTheme((current) => (current === 'dark' ? 'light' : 'dark'));
+  }, []);
 
   const pushToast = useCallback((message, type = 'success') => {
     const id = makeToastId();
@@ -51,91 +179,111 @@ export function AppProvider({ children }) {
     setToasts((current) => current.filter((toast) => toast.id !== id));
   }, []);
 
-  const applySession = useCallback((user) => {
-    const session = {
-      id: user.id,
-      name: user.name,
-      email: user.email,
-      role: user.role,
-    };
-    try {
-      sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
-    } catch {
-      /* ignore */
-    }
-    setCurrentUser(session);
-    return session;
-  }, []);
-
   const login = useCallback(
-    (email, password) => {
-      const normalized = String(email || '').trim().toLowerCase();
-      const user = db.users.find(
-        (entry) => entry.email.toLowerCase() === normalized,
-      );
-      if (!user || user.password !== password) {
-        pushToast('Invalid email or password', 'error');
+    async (email, password) => {
+      try {
+        await signInWithEmailAndPassword(
+          auth,
+          String(email || '').trim(),
+          password,
+        );
+        pushToast('Welcome back!');
+        return true;
+      } catch (error) {
+        pushToast(authErrorMessage(error), 'error');
         return false;
       }
-      applySession(user);
-      setActivePage(user.role === 'admin' ? 'analytics' : 'menu');
-      pushToast(`Welcome back, ${user.name.split(' ')[0]}!`);
-      return true;
     },
-    [db.users, applySession, pushToast],
+    [pushToast],
   );
 
   const register = useCallback(
-    ({ name, email, password }) => {
-      const normalized = String(email || '').trim().toLowerCase();
-      if (db.users.some((entry) => entry.email.toLowerCase() === normalized)) {
-        pushToast('An account with this email already exists', 'error');
+    async ({ name, email, password }) => {
+      const trimmedName = String(name || '').trim();
+      const normalizedEmail = String(email || '').trim().toLowerCase();
+      try {
+        const credential = await createUserWithEmailAndPassword(
+          auth,
+          normalizedEmail,
+          password,
+        );
+        await setDoc(doc(firestore, 'users', credential.user.uid), {
+          uid: credential.user.uid,
+          name: trimmedName,
+          email: normalizedEmail,
+          role: 'student',
+        });
+        pushToast('Registration successful. Welcome to the portal!');
+        return true;
+      } catch (error) {
+        pushToast(authErrorMessage(error), 'error');
         return false;
       }
-      const created = actions.registerUser({
-        name: String(name || '').trim(),
-        email: normalized,
-        password,
-        role: 'student',
-      });
-      applySession(created);
-      setActivePage('menu');
-      pushToast('Registration successful. Welcome to the portal!');
-      return true;
     },
-    [db.users, actions, applySession, pushToast],
+    [pushToast],
   );
 
   const demoLogin = useCallback(
-    (role) => {
-      const email = role === 'admin' ? 'admin@hostel.com' : 'student@hostel.com';
-      const password = role === 'admin' ? 'admin123' : 'student123';
-      return login(email, password);
+    async (role) => {
+      const account = DEMO_ACCOUNTS[role] || DEMO_ACCOUNTS.student;
+      try {
+        await signInWithEmailAndPassword(
+          auth,
+          account.email,
+          account.password,
+        );
+        pushToast(`Signed in as demo ${account.role}`);
+        return true;
+      } catch (error) {
+        const accountMissing = [
+          'auth/user-not-found',
+          'auth/invalid-credential',
+          'auth/invalid-login-credentials',
+        ].includes(error?.code);
+        if (!accountMissing) {
+          pushToast(authErrorMessage(error), 'error');
+          return false;
+        }
+        try {
+          const credential = await createUserWithEmailAndPassword(
+            auth,
+            account.email,
+            account.password,
+          );
+          await setDoc(doc(firestore, 'users', credential.user.uid), {
+            uid: credential.user.uid,
+            name: account.name,
+            email: account.email,
+            role: account.role,
+          });
+          pushToast(`Demo ${account.role} account ready`);
+          return true;
+        } catch (createError) {
+          pushToast(authErrorMessage(createError), 'error');
+          return false;
+        }
+      }
     },
-    [login],
+    [pushToast],
   );
 
-  const logout = useCallback(() => {
+  const logout = useCallback(async () => {
     try {
-      sessionStorage.removeItem(SESSION_KEY);
-    } catch {
-      /* ignore */
+      await signOut(auth);
+      pushToast('You have been signed out', 'info');
+    } catch (error) {
+      pushToast(authErrorMessage(error), 'error');
     }
-    setCurrentUser(null);
-    setActivePage('menu');
-    pushToast('You have been signed out', 'info');
   }, [pushToast]);
 
-  const resetDemo = useCallback(() => {
-    resetDatabase();
+  const resetDemo = useCallback(async () => {
     try {
-      sessionStorage.removeItem(SESSION_KEY);
-    } catch {
-      /* ignore */
+      await resetDatabase();
+      pushToast('Menu reset and feedback cleared. Live tabs update instantly.', 'info');
+    } catch (error) {
+      console.error('Reset failed:', error);
+      pushToast('Reset failed. Check your Firestore rules.', 'error');
     }
-    setCurrentUser(null);
-    setActivePage('menu');
-    pushToast('Demo data reset. All live tabs are in sync.', 'info');
   }, [pushToast]);
 
   const value = useMemo(
@@ -143,6 +291,7 @@ export function AppProvider({ children }) {
       db,
       currentUser,
       isAdmin: currentUser?.role === 'admin',
+      authLoading,
       activePage,
       setActivePage,
       toasts,
@@ -153,13 +302,16 @@ export function AppProvider({ children }) {
       demoLogin,
       logout,
       resetDemo,
-      liveConnected,
-      channelName: CHANNEL_NAME,
+      liveConnected: true,
+      channelName: 'Cloud Firestore',
+      theme,
+      toggleTheme,
       actions,
     }),
     [
       db,
       currentUser,
+      authLoading,
       activePage,
       toasts,
       pushToast,
@@ -169,7 +321,8 @@ export function AppProvider({ children }) {
       demoLogin,
       logout,
       resetDemo,
-      liveConnected,
+      theme,
+      toggleTheme,
     ],
   );
 

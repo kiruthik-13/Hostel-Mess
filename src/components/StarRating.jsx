@@ -47,7 +47,7 @@ export default function StarRating({ value, onChange, size = 'lg' }) {
           </button>
         ))}
       </div>
-      <span className="text-sm font-semibold text-slate-600">
+      <span className="text-sm font-semibold text-ink/60">
         {shown ? labels[shown] : 'Select rating'}
       </span>
     </div>

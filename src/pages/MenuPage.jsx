@@ -3,15 +3,14 @@ import {
   CalendarDays,
   Coffee,
   Cookie,
+  Loader2,
   Moon,
   PencilLine,
-  Plus,
   Sparkles,
-  Trash2,
   UtensilsCrossed,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
-import { DAYS, MEALS, MEAL_META } from '../lib/store';
+import { DAYS, MEALS, MEAL_FIELDS, MEAL_META } from '../lib/store';
 import { getCurrentMealSlot, getTodayName } from '../lib/metrics';
 import Modal from '../components/Modal';
 
@@ -29,89 +28,77 @@ const MEAL_STYLES = {
   Dinner: 'from-sky to-azure',
 };
 
-function MenuItemForm({ editing, onClose }) {
+function parseList(value) {
+  return value
+    .split(/[,\n]/)
+    .map((entry) => entry.trim())
+    .filter(Boolean);
+}
+
+function MenuDayForm({ day, menu, onClose }) {
   const { actions, pushToast } = useApp();
-  const [day, setDay] = useState(editing?.day || 'Monday');
-  const [meal, setMeal] = useState(editing?.meal || 'Breakfast');
-  const [name, setName] = useState(editing?.name || '');
+  const [values, setValues] = useState(() => ({
+    breakfast: (menu?.breakfast || []).join(', '),
+    lunch: (menu?.lunch || []).join(', '),
+    snacks: (menu?.snacks || []).join(', '),
+    dinner: (menu?.dinner || []).join(', '),
+  }));
+  const [saving, setSaving] = useState(false);
 
-  const isEdit = Boolean(editing?.id);
+  const setField = (meal) => (event) =>
+    setValues((current) => ({ ...current, [meal]: event.target.value }));
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
-    const trimmed = name.trim();
-    if (!trimmed) {
-      pushToast('Please enter a dish name', 'error');
-      return;
+    setSaving(true);
+    try {
+      await actions.saveMenu(day, {
+        breakfast: parseList(values.breakfast),
+        lunch: parseList(values.lunch),
+        snacks: parseList(values.snacks),
+        dinner: parseList(values.dinner),
+      });
+      pushToast(`${day} menu saved live`);
+      onClose();
+    } catch (error) {
+      console.error('Failed to save menu:', error);
+      pushToast('Could not save the menu. Check your Firestore rules.', 'error');
+    } finally {
+      setSaving(false);
     }
-    if (isEdit) {
-      actions.updateMenuItem(editing.id, { day, meal, name: trimmed });
-      pushToast('Menu item updated live');
-    } else {
-      actions.addMenuItem({ day, meal, name: trimmed });
-      pushToast('Menu item added live');
-    }
-    onClose();
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-5">
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div>
-          <label className="label" htmlFor="menu-day">
-            Day
+    <form onSubmit={handleSubmit} className="space-y-4">
+      <p className="rounded-2xl border border-mist/60 bg-mist/20 px-4 py-3 text-xs text-ink/55">
+        Separate dishes with commas or new lines. Changes sync to every open tab.
+      </p>
+      {MEALS.map((meal) => (
+        <div key={meal}>
+          <label className="label" htmlFor={`menu-${meal}`}>
+            {meal}
           </label>
-          <select
-            id="menu-day"
-            className="input"
-            value={day}
-            onChange={(event) => setDay(event.target.value)}
-          >
-            {DAYS.map((option) => (
-              <option key={option} value={option}>
-                {option}
-              </option>
-            ))}
-          </select>
+          <textarea
+            id={`menu-${meal}`}
+            className="input min-h-[64px] resize-y"
+            placeholder={MEAL_META[meal].time}
+            value={values[MEAL_FIELDS[meal]]}
+            onChange={setField(MEAL_FIELDS[meal])}
+          />
         </div>
-        <div>
-          <label className="label" htmlFor="menu-meal">
-            Meal slot
-          </label>
-          <select
-            id="menu-meal"
-            className="input"
-            value={meal}
-            onChange={(event) => setMeal(event.target.value)}
-          >
-            {MEALS.map((option) => (
-              <option key={option} value={option}>
-                {option}
-              </option>
-            ))}
-          </select>
-        </div>
-      </div>
-      <div>
-        <label className="label" htmlFor="menu-name">
-          Dish name
-        </label>
-        <input
-          id="menu-name"
-          className="input"
-          placeholder="e.g. Paneer Butter Masala"
-          value={name}
-          onChange={(event) => setName(event.target.value)}
-          autoFocus
-          required
-        />
-      </div>
+      ))}
       <div className="flex items-center justify-end gap-2 pt-1">
         <button type="button" className="btn-secondary" onClick={onClose}>
           Cancel
         </button>
-        <button type="submit" className="btn-primary">
-          {isEdit ? 'Save changes' : 'Add item'}
+        <button type="submit" className="btn-primary" disabled={saving}>
+          {saving ? (
+            <>
+              <Loader2 className="h-4 w-4 animate-spin" /> Saving…
+            </>
+          ) : (
+            'Save menu'
+          )}
         </button>
       </div>
     </form>
@@ -119,9 +106,9 @@ function MenuItemForm({ editing, onClose }) {
 }
 
 export default function MenuPage() {
-  const { db, isAdmin, actions, pushToast } = useApp();
+  const { db, isAdmin } = useApp();
   const [view, setView] = useState('all');
-  const [editing, setEditing] = useState(null);
+  const [editingDay, setEditingDay] = useState(null);
   const [now, setNow] = useState(() => new Date());
 
   useEffect(() => {
@@ -133,28 +120,22 @@ export default function MenuPage() {
   const currentMeal = getCurrentMealSlot(now);
   const visibleDays = view === 'today' ? [today] : DAYS;
 
-  const menuByDayMeal = useMemo(() => {
+  const menuByDay = useMemo(() => {
     const map = {};
-    DAYS.forEach((day) => {
-      map[day] = {};
-      MEALS.forEach((meal) => {
-        map[day][meal] = db.menuItems.filter(
-          (item) => item.day === day && item.meal === meal,
-        );
-      });
+    (db.menus || []).forEach((menu) => {
+      map[menu.day] = menu;
     });
     return map;
-  }, [db.menuItems]);
+  }, [db.menus]);
 
-  const handleDelete = (item) => {
-    if (window.confirm(`Remove "${item.name}" from ${item.day} ${item.meal}?`)) {
-      actions.deleteMenuItem(item.id);
-      pushToast('Menu item removed live', 'info');
-    }
-  };
+  const dishesFor = (day, meal) => menuByDay[day]?.[MEAL_FIELDS[meal]] || [];
 
-  const addFor = (day, meal) => setEditing({ day, meal, name: '' });
-  const featuredDish = currentMeal ? menuByDayMeal[today]?.[currentMeal]?.[0] : null;
+  const dishCountFor = (day) =>
+    MEALS.reduce((sum, meal) => sum + dishesFor(day, meal).length, 0);
+
+  const featuredDish = currentMeal
+    ? dishesFor(today, currentMeal)[0]
+    : null;
 
   return (
     <div className="mx-auto max-w-7xl animate-fade-in px-4 py-10 sm:px-6 lg:px-8">
@@ -168,7 +149,7 @@ export default function MenuPage() {
           </h1>
           <p className="mt-3 max-w-xl text-sm leading-6 text-ink/55">
             {isAdmin
-              ? 'Edit any dish and every open tab updates instantly.'
+              ? 'Edit any day’s menu and every open tab updates instantly.'
               : 'Today is highlighted along with the meal being served right now.'}
           </p>
         </div>
@@ -178,16 +159,16 @@ export default function MenuPage() {
             <Sparkles className="h-3.5 w-3.5" /> Today: {today}
           </span>
           {currentMeal ? (
-            <span className="chip bg-white text-ink ring-1 ring-ink/10">
+            <span className="chip bg-white text-ink ring-1 ring-ink/10 dark:bg-white/5">
               <span className="h-1.5 w-1.5 rounded-full bg-azure" />
               Now serving: {currentMeal}
             </span>
           ) : (
-            <span className="chip bg-white text-ink/50 ring-1 ring-ink/10">
+            <span className="chip bg-white text-ink/50 ring-1 ring-ink/10 dark:bg-white/5">
               Kitchen closed — no active slot
             </span>
           )}
-          <div className="flex rounded-full border border-ink/10 bg-white/80 p-1">
+          <div className="flex rounded-full border border-ink/10 bg-white/80 p-1 dark:bg-white/5">
             {[
               { key: 'all', label: 'All week' },
               { key: 'today', label: 'Today' },
@@ -209,7 +190,7 @@ export default function MenuPage() {
         </div>
       </div>
 
-      <div className="relative mt-8 overflow-hidden rounded-[28px] border border-mist/60 bg-gradient-to-r from-mist/50 via-white to-sky/25 px-6 py-6 sm:px-8">
+      <div className="relative mt-8 overflow-hidden rounded-[28px] border border-mist/60 bg-gradient-to-r from-mist/50 via-white to-sky/25 px-6 py-6 dark:from-royal/20 dark:via-[#211c21] dark:to-sky/10 sm:px-8">
         <div className="pointer-events-none absolute -right-10 -top-16 h-56 w-56 rounded-full border-[30px] border-white/40" />
         <div className="pointer-events-none absolute bottom-0 left-1/3 h-24 w-24 rounded-full bg-sky/25 blur-2xl" />
         <div className="relative flex flex-wrap items-center justify-between gap-4">
@@ -217,18 +198,18 @@ export default function MenuPage() {
             <p className="eyebrow">Fresh from the kitchen</p>
             <p className="display mt-2 text-2xl sm:text-3xl">
               {featuredDish
-                ? featuredDish.name
+                ? featuredDish
                 : currentMeal
                   ? `${currentMeal} is being served`
                   : 'A calm kitchen is a happy kitchen'}
             </p>
             <p className="mt-1 text-xs font-medium text-ink/50">
               {featuredDish
-                ? `${featuredDish.day} · ${featuredDish.meal} · ${MEAL_META[featuredDish.meal]?.time || ''}`
+                ? `${today} · ${currentMeal} · ${MEAL_META[currentMeal]?.time || ''}`
                 : 'Add dishes to see today’s highlight here.'}
             </p>
           </div>
-          <span className="flex h-16 w-16 items-center justify-center rounded-full bg-white/70 text-royal shadow-soft ring-1 ring-white">
+          <span className="flex h-16 w-16 items-center justify-center rounded-full bg-white/70 text-royal shadow-soft ring-1 ring-white dark:bg-white/10 dark:ring-white/15">
             <UtensilsCrossed className="h-7 w-7" />
           </span>
         </div>
@@ -252,7 +233,7 @@ export default function MenuPage() {
               className={`shrink-0 rounded-full border px-4 py-2 text-xs font-bold transition ${
                 isToday
                   ? 'border-royal bg-royal text-white shadow-lift'
-                  : 'border-ink/10 bg-white/70 text-ink/60 hover:border-azure hover:text-royal'
+                  : 'border-ink/10 bg-white/70 text-ink/60 hover:border-azure hover:text-royal dark:bg-white/5'
               }`}
             >
               <span className="sm:hidden">{day.slice(0, 3)}</span>
@@ -262,148 +243,138 @@ export default function MenuPage() {
         })}
       </div>
 
-      <div className="mt-5 space-y-6">
-        {visibleDays.map((day) => {
-          const isToday = day === today;
-          return (
-            <section
-              key={day}
-              id={`day-${day}`}
-              className={`card scroll-mt-32 overflow-hidden ${
-                isToday ? 'ring-2 ring-sky/60' : ''
-              }`}
-            >
-              <div
-                className={`flex flex-wrap items-center justify-between gap-2 border-b border-ink/5 px-5 py-4 sm:px-7 ${
-                  isToday ? 'bg-mist/25' : 'bg-white/40'
+      {db.menusLoading ? (
+        <div className="card mt-5 flex flex-col items-center gap-3 px-6 py-20 text-center">
+          <Loader2 className="h-8 w-8 animate-spin text-royal" />
+          <p className="display text-xl">Loading the menu…</p>
+          <p className="text-sm text-ink/50">Fetching live data from Firestore.</p>
+        </div>
+      ) : (
+        <div className="mt-5 space-y-6">
+          {visibleDays.map((day) => {
+            const isToday = day === today;
+            const menu = menuByDay[day];
+            return (
+              <section
+                key={day}
+                id={`day-${day}`}
+                className={`card scroll-mt-32 overflow-hidden ${
+                  isToday ? 'ring-2 ring-sky/60' : ''
                 }`}
               >
-                <div className="flex items-center gap-3">
-                  <span
-                    className={`flex h-10 w-10 items-center justify-center rounded-full text-xs font-extrabold ${
-                      isToday
-                        ? 'bg-royal text-white'
-                        : 'bg-white text-ink/50 ring-1 ring-ink/10'
-                    }`}
-                  >
-                    {day.slice(0, 2).toUpperCase()}
-                  </span>
-                  <h2 className="display text-2xl">{day}</h2>
-                  {isToday && (
-                    <span className="chip bg-white text-royal ring-1 ring-sky/50">
-                      Today
-                    </span>
-                  )}
-                </div>
-                <p className="text-xs font-semibold text-ink/45">
-                  {db.menuItems.filter((item) => item.day === day).length} dishes
-                </p>
-              </div>
-
-              <div className="grid gap-4 p-5 sm:grid-cols-2 sm:p-7 xl:grid-cols-4">
-                {MEALS.map((meal) => {
-                  const Icon = MEAL_ICONS[meal];
-                  const items = menuByDayMeal[day][meal];
-                  const isNow = isToday && currentMeal === meal;
-                  return (
-                    <div
-                      key={meal}
-                      className={`surface p-4 transition ${
-                        isNow
-                          ? 'border-azure/40 bg-mist/20 shadow-soft'
-                          : 'hover:border-sky/60'
+                <div
+                  className={`flex flex-wrap items-center justify-between gap-2 border-b border-ink/5 px-5 py-4 sm:px-7 ${
+                    isToday ? 'bg-mist/25' : 'bg-white/40 dark:bg-white/5'
+                  }`}
+                >
+                  <div className="flex items-center gap-3">
+                    <span
+                      className={`flex h-10 w-10 items-center justify-center rounded-full text-xs font-extrabold ${
+                        isToday
+                          ? 'bg-royal text-white'
+                          : 'bg-white text-ink/50 ring-1 ring-ink/10 dark:bg-white/10'
                       }`}
                     >
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="flex items-center gap-3">
-                          <span
-                            className={`flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br text-white shadow-sm ${MEAL_STYLES[meal]}`}
-                          >
-                            <Icon className="h-5 w-5" />
-                          </span>
-                          <div className="leading-tight">
-                            <p className="display text-lg font-semibold text-ink">
-                              {meal}
-                            </p>
-                            <p className="text-[10px] font-bold uppercase tracking-wider text-ink/40">
-                              {MEAL_META[meal].time}
-                            </p>
-                          </div>
-                        </div>
-                        {isNow && (
-                          <span className="chip shrink-0 bg-royal text-white">
-                            Live
-                          </span>
-                        )}
-                      </div>
+                      {day.slice(0, 2).toUpperCase()}
+                    </span>
+                    <h2 className="display text-2xl">{day}</h2>
+                    {isToday && (
+                      <span className="chip bg-white text-royal ring-1 ring-sky/50 dark:bg-white/10">
+                        Today
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <p className="text-xs font-semibold text-ink/45">
+                      {dishCountFor(day)} dishes
+                    </p>
+                    {isAdmin && (
+                      <button
+                        type="button"
+                        onClick={() => setEditingDay(day)}
+                        className="flex items-center gap-1.5 rounded-full border border-ink/10 bg-white px-3 py-1.5 text-xs font-bold text-royal transition hover:border-azure hover:bg-mist/25 dark:bg-white/5"
+                      >
+                        <PencilLine className="h-3.5 w-3.5" /> Edit menu
+                      </button>
+                    )}
+                  </div>
+                </div>
 
-                      <ul className="mt-4 space-y-2">
-                        {items.length === 0 && (
-                          <li className="rounded-2xl border border-dashed border-mauve/40 px-3 py-3 text-xs text-ink/40">
-                            No dishes added yet.
-                          </li>
-                        )}
-                        {items.map((item) => (
-                          <li
-                            key={item.id}
-                            className="group flex items-center justify-between gap-2 rounded-2xl bg-paper/80 px-3.5 py-2.5"
-                          >
-                            <span className="text-sm font-medium text-ink/75">
-                              {item.name}
+                <div className="grid gap-4 p-5 sm:grid-cols-2 sm:p-7 xl:grid-cols-4">
+                  {MEALS.map((meal) => {
+                    const Icon = MEAL_ICONS[meal];
+                    const dishes = dishesFor(day, meal);
+                    const isNow = isToday && currentMeal === meal;
+                    return (
+                      <div
+                        key={meal}
+                        className={`surface p-4 transition ${
+                          isNow
+                            ? 'border-azure/40 bg-mist/20 shadow-soft'
+                            : 'hover:border-sky/60'
+                        }`}
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="flex items-center gap-3">
+                            <span
+                              className={`flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br text-white shadow-sm ${MEAL_STYLES[meal]}`}
+                            >
+                              <Icon className="h-5 w-5" />
                             </span>
-                            {isAdmin && (
-                              <span className="flex shrink-0 items-center gap-0.5">
-                                <button
-                                  type="button"
-                                  onClick={() => setEditing(item)}
-                                  className="rounded-lg p-1.5 text-ink/35 transition hover:bg-mist/50 hover:text-royal"
-                                  title={`Edit ${item.name}`}
-                                >
-                                  <PencilLine className="h-3.5 w-3.5" />
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => handleDelete(item)}
-                                  className="rounded-lg p-1.5 text-ink/35 transition hover:bg-coral/10 hover:text-coral"
-                                  title={`Delete ${item.name}`}
-                                >
-                                  <Trash2 className="h-3.5 w-3.5" />
-                                </button>
-                              </span>
-                            )}
-                          </li>
-                        ))}
-                      </ul>
+                            <div className="leading-tight">
+                              <p className="display text-lg font-semibold text-ink">
+                                {meal}
+                              </p>
+                              <p className="text-[10px] font-bold uppercase tracking-wider text-ink/40">
+                                {MEAL_META[meal].time}
+                              </p>
+                            </div>
+                          </div>
+                          {isNow && (
+                            <span className="chip shrink-0 bg-royal text-white">
+                              Live
+                            </span>
+                          )}
+                        </div>
 
-                      {isAdmin && (
-                        <button
-                          type="button"
-                          onClick={() => addFor(day, meal)}
-                          className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-2xl border border-dashed border-mauve/50 py-2 text-xs font-bold text-royal transition hover:border-azure hover:bg-mist/25"
-                        >
-                          <Plus className="h-3.5 w-3.5" /> Add dish
-                        </button>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            </section>
-          );
-        })}
-      </div>
+                        <ul className="mt-4 space-y-2">
+                          {dishes.length === 0 && (
+                            <li className="rounded-2xl border border-dashed border-mauve/40 px-3 py-3 text-xs text-ink/40">
+                              No dishes added yet.
+                            </li>
+                          )}
+                          {dishes.map((dish, index) => (
+                            <li
+                              key={`${dish}-${index}`}
+                              className="rounded-2xl bg-paper/80 px-3.5 py-2.5 text-sm font-medium text-ink/75"
+                            >
+                              {dish}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    );
+                  })}
+                </div>
+              </section>
+            );
+          })}
+        </div>
+      )}
 
       <Modal
-        open={Boolean(editing)}
-        onClose={() => setEditing(null)}
-        title={editing?.id ? 'Edit menu item' : 'Add menu item'}
+        open={Boolean(editingDay)}
+        onClose={() => setEditingDay(null)}
+        title={editingDay ? `Edit ${editingDay}` : 'Edit menu'}
         subtitle="Changes sync live to every open tab."
+        size="lg"
       >
-        {editing && (
-          <MenuItemForm
-            key={editing.id || `${editing.day}-${editing.meal}`}
-            editing={editing}
-            onClose={() => setEditing(null)}
+        {editingDay && (
+          <MenuDayForm
+            key={editingDay}
+            day={editingDay}
+            menu={menuByDay[editingDay]}
+            onClose={() => setEditingDay(null)}
           />
         )}
       </Modal>
