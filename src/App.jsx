@@ -52,10 +52,6 @@ function Shell() {
             <UtensilsCrossed className="h-4 w-4 text-royal" />
             Hostel Mess Feedback &amp; Menu Portal
           </p>
-          <p>
-            Live via <code className="font-bold text-royal">Cloud Firestore</code> +{' '}
-            <code className="font-bold text-royal">Firebase Auth</code>
-          </p>
         </div>
       </footer>
       <ToastViewport />
